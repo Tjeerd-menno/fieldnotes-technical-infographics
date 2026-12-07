@@ -1,0 +1,8 @@
+import { chromium } from '@playwright/test';
+import { spawn } from 'node:child_process';
+import { mkdir, access } from 'node:fs/promises';
+import { resolve } from 'node:path';
+const out=resolve('exports');await mkdir(out,{recursive:true});await access('dist/index.html');
+const vite=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4181','--strictPort'],{stdio:'inherit'});
+let browser;
+try{let ready=false;for(let i=0;i<60;i++){try{const r=await fetch('http://127.0.0.1:4181/');if(r.ok){ready=true;break;}}catch{}if(vite.exitCode!==null)break;await new Promise(r=>setTimeout(r,200));}if(!ready)throw new Error('Preview server unavailable');browser=await chromium.launch();const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:2,reducedMotion:'reduce',acceptDownloads:true});await page.goto('http://127.0.0.1:4181/');await page.evaluate(()=>document.fonts.ready);for(const theme of ['paper','night','blueprint']){await page.getByLabel('Theme',{exact:true}).selectOption(theme);await mkdir(resolve(out,theme),{recursive:true});const cards=page.locator('[data-story]');for(let i=0;i<await cards.count();i++){const card=cards.nth(i);for(const format of ['SVG','HTML','PNG']){const [download]=await Promise.all([page.waitForEvent('download'),card.getByRole('button',{name:`${format} ↓`}).click()]);await download.saveAs(resolve(out,theme,download.suggestedFilename()));}await card.locator('.figure-frame').screenshot({path:resolve(out,theme,`${await card.getAttribute('data-story')}-browser.png`)});}}console.log(`Exported all figures to ${out}`);}finally{await browser?.close();vite.kill();}
