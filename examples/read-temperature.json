@@ -1,0 +1,11 @@
+{
+  "kind": "process",
+  "id": "read-temperature",
+  "title": "Read a temperature probe",
+  "description": "A controller samples a probe and records a result with its quality and timestamp.",
+  "steps": [
+    { "label": "Collect the sample", "caption": "Read the probe and attach the sample time." },
+    { "label": "Check the reading", "caption": "Compare the reading with the supported range and record its quality flag." },
+    { "label": "Record the result", "caption": "Store the value, unit, quality flag and timestamp together." }
+  ]
+}

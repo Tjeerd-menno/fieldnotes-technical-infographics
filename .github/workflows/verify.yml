@@ -1,0 +1,31 @@
+name: Verify Fieldnotes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run verify
+      - run: npm pack --dry-run --ignore-scripts
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: fieldnotes-gallery-and-exports
+          path: |
+            dist/
+            exports/
+          if-no-files-found: error
