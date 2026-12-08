@@ -2,6 +2,8 @@
 
 Fieldnotes is a React and SVG framework for explaining technical systems through illustrated, annotated figures. It includes a scientific-notebook design system, five worked studies, staged playback, and offline exports.
 
+[Open the live gallery](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/) to explore the studies, switch themes, and export a figure.
+
 ## Install the agent plugin
 
 Install **Fieldnotes** in Claude Code, Codex, or GitHub Copilot from this repository's marketplace. The shared `technical-infographics` skill guides the agent from source material through layout, animation, and export. The [plugin installation guide](plugins/fieldnotes/README.md) includes commands, desktop options, and a sample prompt. [GitHub Actions](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics/actions) publishes the plugin ZIP and the companion React library tarball.
