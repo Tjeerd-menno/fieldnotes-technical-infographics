@@ -1,6 +1,6 @@
 # Fieldnotes
 
-Fieldnotes is a React and SVG framework for explaining technical systems through illustrated, annotated figures. It includes a scientific-notebook design system, five worked studies, staged playback, and offline exports.
+Fieldnotes is a React and SVG framework for explaining technical systems through illustrated, annotated figures. It includes a scientific-notebook design system, six worked studies, staged playback, and offline exports.
 
 [Open the live gallery](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/) to explore the studies, switch themes, and export a figure.
 
@@ -83,6 +83,8 @@ export default function DeliveryFigure() {
 ```
 
 `Notebook` supplies the viewBox, paper grid, theme, accessible name and description. `SketchShape`, `Marker`, `Label`, `Lines`, and `Arrow` compose the plate. `BarPlot` can place a zero-based chart inside a larger authored figure. Use `usePlayback` for controlled playback and `stageAtProgress` to map scrolling to stages. Both structured and custom figures support static rendering. The [worked studies](examples/stories.tsx) show complete compositions.
+
+For a side-by-side comparison, align equivalent actors, give the components recognizable silhouettes, and draw the return paths separately so readers can see when each system acknowledges and completes a request. [Illustrated request-delivery example](examples/request-delivery.tsx) · [Asynchronous request-reply pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply)
 
 Use Caveat for handwriting and Newsreader for prose. `themes` provides Warm paper, Night ink and Blueprint. Customize by spreading a built-in theme and overriding the semantic values in the `Theme` type. Shared `typography`, `typographySizes`, and `drawing` tokens cover font families, text sizes, geometry, grid, strokes and hatching. Keep a plain-text transcript or data table near figures whose evidence needs more detail than the SVG description.
 
