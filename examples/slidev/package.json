@@ -1,0 +1,31 @@
+{
+  "name": "fieldnotes-slidev-example",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "^22.22.0 || ^24.0.0 || >=26.0.0" },
+  "scripts": {
+    "dev": "slidev",
+    "check": "vue-tsc --noEmit",
+    "build": "slidev build",
+    "export": "slidev export --wait 700"
+  },
+  "dependencies": {
+    "@fieldnotes/infographics": "https://github.com/Tjeerd-menno/fieldnotes-technical-infographics/releases/download/v0.3.0/fieldnotes-infographics-0.3.0.tgz",
+    "@slidev/cli": "^53.2.1",
+    "@slidev/theme-default": "^0.25.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "playwright-chromium": "1.65.2",
+    "typescript": "~6.0.3",
+    "vue-tsc": "^3.4.1"
+  },
+  "overrides": {
+    "monaco-editor": { "dompurify": "^3.5.1" },
+    "pptxgenjs": { "image-size": "^2.3.0" }
+  }
+}

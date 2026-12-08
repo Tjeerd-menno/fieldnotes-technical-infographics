@@ -12,5 +12,6 @@
     "skipLibCheck": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["apps", "examples", "packages", "tests", "*.config.ts"]
+  "include": ["apps", "examples", "packages", "tests", "*.config.ts"],
+  "exclude": ["examples/slidev"]
 }
