@@ -33,6 +33,10 @@ For a custom composition, put the semantic description and captions in a `Story`
 
 Use `Reveal` for important changes and `usePlayback` for optional timed steps. Keep the complete view available as an explicit control or default state. Provide manual steps, reduced-motion behavior and a complete `staticMode` rendering. Keep captions and source data separate from motion state.
 
+## Use icons in a diagram
+
+Add an optional `icon` reference such as `streamline-ultimate-color:database-1` to a process step, or place a `DiagramIcon` beside a label in a custom SVG story. Use the actual component role in the description and label. Register other packs through `iconPacks` with trusted inline React SVG components that accept `width` and `height`. For an authored composition using the bundled icons, add `<Footer>{streamlineIconCredit}</Footer>` so the attribution survives raster export. [Icon authoring guide](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#illustrate-a-diagram-with-icons)
+
 ## Export and verify
 
 Export the complete `staticMode` figure with `createGraphicBlob` from `@fieldnotes/infographics/export`, passing the SVG from your own React tree. Use an SVG for editable artwork, HTML for a standalone reading copy, or PNG for raster output. In Fieldnotes, `npm run verify` builds, tests, and batch-exports the gallery. In a consuming app, exercise the actual route that embeds the figure. Inspect text alternatives, diagram boundaries, captions, and the requested output formats.

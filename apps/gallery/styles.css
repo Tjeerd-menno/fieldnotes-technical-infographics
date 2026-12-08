@@ -64,7 +64,7 @@ h1, h2, h3, p { margin-block: 0; }
 .primary-link { background: var(--greenWash); border: 1px solid var(--green); padding: 10px 13px; color: var(--ink); text-decoration: none; }
 .primary-link:hover { box-shadow: 2px 2px 0 var(--green); }
 .hero-plate { margin: 0; min-width: 0; align-self: center; }
-.hero-plate svg { border: 1px solid var(--rule); }
+.hero-plate > svg { border: 1px solid var(--rule); }
 .hero-plate figcaption { margin-top: 10px; text-align: right; color: var(--muted); font: 500 11px/1.5 var(--mono); }
 
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px 30px; border-top: 1px solid var(--rule); padding: 24px 0 29px; }
@@ -95,7 +95,7 @@ h1, h2, h3, p { margin-block: 0; }
 :is(.exports, .story-controls) button:hover:not(:disabled), .steps button[aria-pressed="true"] { background: var(--greenWash); border-color: var(--green); }
 :is(.exports, .story-controls) button:disabled { opacity: 0.6; cursor: default; }
 .figure-frame { border: 1px solid var(--rule); overflow: auto; min-width: 0; }
-.figure-frame svg { min-width: 625px; }
+.figure-frame > svg { min-width: 625px; }
 .story-controls { justify-content: space-between; margin-block: 12px; }
 .step-caption { min-height: 1.45em; color: var(--ink); font-size: 21px; }
 .transcript { margin-top: 12px; font-size: 17px; color: var(--muted); }

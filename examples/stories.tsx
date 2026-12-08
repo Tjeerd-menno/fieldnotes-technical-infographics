@@ -4,6 +4,7 @@ import {
   Arrow, Footer, Heading, Label, Lines, Marker, Note, Panel, Reveal, SketchShape, useSketch
 } from '../packages/infographics/primitives';
 import { requestDelivery } from './request-delivery';
+import { observationAlert } from './observation-alert';
 
 function EventSourcing() {
   const { theme } = useSketch();
@@ -228,5 +229,6 @@ export const stories = [
     ],
     Graphic: ChartStory
   },
-  requestDelivery
+  requestDelivery,
+  observationAlert
 ] satisfies readonly (Story & { kind: string })[];

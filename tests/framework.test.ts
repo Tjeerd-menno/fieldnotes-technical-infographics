@@ -5,6 +5,7 @@ import { parseFigure } from '../packages/infographics/core';
 import { layoutBars, layoutProcess } from '../packages/infographics/layout';
 import { SpecFigure } from '../packages/infographics/figures';
 import { Notebook, SketchShape } from '../packages/infographics/primitives';
+import type { IconPacks } from '../packages/infographics';
 import { isThemeName } from '../packages/infographics/theme';
 import { stageAtProgress } from '../packages/infographics/storytelling';
 
@@ -38,6 +39,34 @@ describe('declarative figures', () => {
     expect(() => parseFigure({ ...content, kind: 'process', steps: [] })).toThrow('non-empty array');
     expect(() => parseFigure({ ...content, id: '../samples', kind: 'process' })).toThrow('lowercase');
   });
+
+  it('renders local icons from two packs and numbers steps with unresolved icons', () => {
+    function Probe({ width, height }: { width: number; height: number }) {
+      return createElement('svg', { width, height, viewBox: '0 0 16 24' },
+        createElement('path', { d: 'M8 3V21', stroke: 'currentColor' }));
+    }
+    const iconPacks = { lab: { probe: Probe } } satisfies IconPacks;
+    const spec = parseFigure({ ...content, kind: 'process', steps: [
+      { label: 'Store', caption: 'Save the sample.', icon: ' streamline-ultimate-color:database-1 ' },
+      { label: 'Read', caption: 'Measure the probe.', icon: 'lab:probe' },
+      { label: 'Check', caption: 'Verify the sample.', icon: 'lab:constructor' }
+    ] });
+    const markup = renderToStaticMarkup(createElement(SpecFigure, { spec, iconPacks, staticMode: true }));
+    expect(markup).toContain('aria-hidden="true" data-diagram-icon="streamline-ultimate-color:database-1"');
+    expect(markup).toContain('data-diagram-icon="lab:probe"');
+    expect(markup).toContain('viewBox="0 0 16 24"');
+    expect(markup).toContain('>3</text>');
+    expect(markup).not.toContain('lab:constructor');
+    expect(markup).toContain('Store. Save the sample. Read. Measure the probe. Check. Verify the sample.');
+    expect(markup).toContain('Ultimate Colors icons by Streamline');
+  });
+
+  it.each([null, 'database', 'https://example.com/image.svg', 'pack:icon:name', '<svg>'])(
+    'rejects invalid process icon %s', icon => {
+      expect(() => parseFigure({ ...content, kind: 'process', steps: [{ label: 'Read', caption: 'Take a reading.', icon }] }))
+        .toThrow('steps[0].icon');
+    }
+  );
 
   it('reserves more space for long labels and captions', () => {
     const process = layoutProcess([

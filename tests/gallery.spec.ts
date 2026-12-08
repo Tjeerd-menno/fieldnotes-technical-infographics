@@ -12,7 +12,7 @@ const nextDownload = async (page: Page, format: string): Promise<Download> => {
   return next;
 };
 
-test('offline gallery, six studies, keyboard navigation and a persisted theme', async ({ page }) => {
+test('offline gallery, seven studies, keyboard navigation and a persisted theme', async ({ page }) => {
   const errors: string[] = [];
   const network: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -23,7 +23,7 @@ test('offline gallery, six studies, keyboard navigation and a persisted theme', 
   await page.goto(galleryUrl);
   await expect(page.getByRole('heading', { name: /Fieldnotes for complex ideas/ })).toBeVisible();
   const index = page.getByRole('navigation', { name: 'Field study index' });
-  await expect(index.getByRole('button')).toHaveCount(6);
+  await expect(index.getByRole('button')).toHaveCount(7);
   for (const button of await index.getByRole('button').all()) {
     await button.focus();
     await button.press('Enter');
@@ -148,4 +148,38 @@ test('illustrated comparison reveals the status path and exports both flows at a
   await study(page).getByRole('button', { name: 'Step 4', exact: true }).click();
   await expect(study(page).locator('.step-caption')).toContainText('checks the status URL');
   expect(await statusPath.evaluate(element => Boolean(element.closest('[aria-hidden="true"]')))).toBe(false);
+});
+
+test('illustrated process renders mixed icon packs and exports all stages offline', async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(galleryUrl);
+  await page.locator('[data-study-id="observation-alert"]').click();
+  const card = study(page);
+  const frame = card.getByRole('region', { name: 'From reading to alert illustration' });
+  const bell = frame.locator('[data-diagram-icon="streamline-ultimate-color:alarm-bell-ring"]');
+  await card.getByRole('button', { name: 'Step 4', exact: true }).click();
+  await expect(frame.locator('[data-diagram-icon="fieldlab:gauge"] svg path').first()).toBeVisible();
+  expect(await bell.evaluate(element => element.parentElement?.getAttribute('aria-hidden'))).toBe('true');
+
+  const download = await nextDownload(page, 'SVG');
+  expect(download.suggestedFilename()).toBe('observation-alert.svg');
+  const svg = await readFile(await download.path(), 'utf8');
+  expect(svg.match(/data-diagram-icon="streamline-ultimate-color:/g)).toHaveLength(4);
+  expect(svg).toContain('data-diagram-icon="fieldlab:gauge"');
+  expect(svg).toContain('fill="#ffef5e"');
+  expect(svg).toContain('Ultimate Colors icons by Streamline');
+  expect(svg).toContain('https://creativecommons.org/licenses/by/4.0/');
+
+  const html = await readFile(await (await nextDownload(page, 'HTML')).path(), 'utf8');
+  const document = await page.context().newPage();
+  await document.setContent(html);
+  const gaugeWidth = await document.locator('[data-diagram-icon="fieldlab:gauge"] svg').evaluate(node => {
+    const svg = node as SVGSVGElement;
+    return svg.getScreenCTM()!.a / svg.ownerSVGElement!.getScreenCTM()!.a * svg.viewBox.baseVal.width;
+  });
+  expect(gaugeWidth).toBeCloseTo(68);
+  await document.close();
+
+  await card.getByRole('button', { name: 'Show all' }).click();
+  expect(await bell.evaluate(element => element.parentElement?.getAttribute('aria-hidden'))).not.toBe('true');
 });
