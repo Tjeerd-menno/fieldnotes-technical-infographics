@@ -1,6 +1,6 @@
 # Fieldnotes
 
-Fieldnotes is a React and SVG framework for explaining technical systems through illustrated, annotated figures. It includes a scientific-notebook design system, six worked studies, staged playback, and offline exports.
+Fieldnotes is a React and SVG framework for explaining technical systems through illustrated, annotated figures. It includes a scientific-notebook design system, seven worked studies, staged playback, and offline exports.
 
 [Open the live gallery](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/) to explore the studies, switch themes, and export a figure.
 
@@ -88,6 +88,34 @@ For a side-by-side comparison, align equivalent actors, give the components reco
 
 Use Caveat for handwriting and Newsreader for prose. `themes` provides Warm paper, Night ink and Blueprint. Customize by spreading a built-in theme and overriding the semantic values in the `Theme` type. Shared `typography`, `typographySizes`, and `drawing` tokens cover font families, text sizes, geometry, grid, strokes and hatching. Keep a plain-text transcript or data table near figures whose evidence needs more detail than the SVG description.
 
+### Illustrate a diagram with icons
+
+Set a process step's optional `icon` to `pack:name`, or place a `DiagramIcon` next to a label in a `Notebook` or `StoryFigure`. The bundled `streamline-ultimate-color` pack includes `desktop-computer-pc`, `notes-paper-text`, `alarm-bell-ring`, and `database-1`.
+
+```tsx
+import { DiagramIcon, Label, Notebook, type IconPacks } from '@fieldnotes/infographics';
+
+function Probe({ width, height }: { width: number; height: number }) {
+  return <svg viewBox="0 0 24 24" width={width} height={height} fill="none"
+    stroke="currentColor" strokeWidth={2}>
+    <path d="M4 13h4l3-7 4 12 3-5h2" />
+  </svg>;
+}
+
+const iconPacks = { lab: { probe: Probe } } satisfies IconPacks;
+
+export function ProbeFigure() {
+  return <Notebook title="Probe" description="A probe measures the signal.">
+    <DiagramIcon icon="lab:probe" x={44} y={65} size={56} iconPacks={iconPacks} />
+    <Label x={112} y={102}>Signal probe</Label>
+  </Notebook>;
+}
+```
+
+Pass the same `iconPacks` to `<SpecFigure spec={spec} iconPacks={iconPacks} />` to resolve IDs such as `lab:probe` in JSON. A process step with an unavailable icon keeps its numbered marker. A standalone `DiagramIcon` accepts an optional `fallback`. Coordinates set the upper-left corner and `size` sets the square viewport. A pack can use any trusted React component that renders inline SVG and forwards `width` and `height`. Use inline vector geometry for offline exports, and use `currentColor` to inherit the theme ink or the `color` prop. Built-in IDs are reserved, and you can register additional IDs in any namespace.
+
+Keep the meaning in the figure description and adjacent labels. `DiagramIcon` is decorative to assistive technology. Streamline artwork retains its original shapes and colors in the JSX conversion. Structured figures add a visible credit automatically, and SVG exports carry the source and license in the icon metadata. In a custom composition, include `<Footer>{streamlineIconCredit}</Footer>` when using the bundled pack so the credit stays visible in PNG. Carry forward attribution for any packs you add. [Worked mixed-pack example](examples/observation-alert.tsx) · [Streamline source via Iconify](https://github.com/iconify/icon-sets/blob/master/json/streamline-ultimate-color.json) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
 ## Install the library independently
 
 Run `npm pack` in this repository. Install the resulting `.tgz` in a separately managed React 19 application. The packed module includes ESM and TypeScript declarations. The project keeps registry publishing disabled.
@@ -118,7 +146,7 @@ scripts/export.mjs      Batch figure exports and reference screenshots
 plugins/fieldnotes/     Shared authoring skill and host manifests
 ```
 
-One npm package keeps the components and token contracts in sync. The gallery imports the same library sources used by the package build. Manual compositions remain suitable for specialized diagrams; the structured renderer covers linear processes and zero-based bars. Layout engines and icon libraries can be integrated by a consumer when a composition needs them. Use `npm run verify` after updating the lockfile. CI runs the same checks and builds downloadable artifacts.
+One npm package keeps the components and token contracts in sync. The gallery imports the same library sources used by the package build. Manual compositions remain suitable for specialized diagrams. The structured renderer covers linear processes and zero-based bars. Use `npm run verify` after updating the lockfile. CI runs the same checks and builds downloadable artifacts.
 
 ## Visual and dependency references
 

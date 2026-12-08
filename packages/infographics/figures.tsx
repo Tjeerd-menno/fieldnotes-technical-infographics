@@ -2,7 +2,8 @@ import { motion, useReducedMotion } from 'motion/react';
 import type { ComponentType } from 'react';
 import type { BarDatum, FigureContent, FigureSpec } from './core.js';
 import { firstRow, layoutBars, layoutProcess, wrapWords } from './layout.js';
-import { Arrow, Heading, Label, Lines, Notebook, Reveal, SketchShape, useSketch } from './primitives.js';
+import { Arrow, Footer, Heading, Label, Lines, Notebook, Reveal, SketchShape, useSketch } from './primitives.js';
+import { DiagramIcon, isBuiltInIcon, streamlineIconCredit, type IconPacks } from './icons.js';
 import { drawing, typographySizes, type Theme } from './theme.js';
 
 export type Story = FigureContent & {
@@ -73,7 +74,7 @@ export function BarPlot({ data, unit, seed = 701, top = firstRow }: {
 }
 
 /** Render a prevalidated JSON process or chart, with a complete view by default. */
-export function SpecFigure({ spec, ...view }: { spec: FigureSpec } & ViewProps) {
+export function SpecFigure({ spec, iconPacks, ...view }: { spec: FigureSpec; iconPacks?: IconPacks } & ViewProps) {
   const annotations = spec.kind === 'process'
     ? spec.steps.map(step => `${step.label}. ${step.caption}`)
     : spec.data.map(datum => `${datum.label} ${datum.value} ${spec.unit}`);
@@ -83,26 +84,32 @@ export function SpecFigure({ spec, ...view }: { spec: FigureSpec } & ViewProps) 
   const top = firstRow + titleOffset;
   const process = spec.kind === 'process' ? layoutProcess(spec.steps, 157 + titleOffset) : undefined;
   const bottom = spec.kind === 'bars' ? layoutBars(spec.data, 1, top, 24).bottom + 63 : process?.bottom;
+  const needsIconCredit = process?.rows.some(({ icon }) => icon && isBuiltInIcon(icon));
   return (
-    <Notebook {...view} title={spec.title} description={description} width={drawing.width} height={Math.max(300, bottom ?? 0)}>
+    <Notebook {...view} title={spec.title} description={description} width={drawing.width}
+      height={Math.max(300, (bottom ?? 0) + (needsIconCredit ? 42 : 0))}>
       <Heading kicker={spec.kind === 'bars' ? 'Data study' : 'Process study'} title={title}
         markerWidth={Math.min(390, 22 * (title.at(-1)?.length ?? 0))} />
       {spec.kind === 'bars'
         ? <BarPlot data={spec.data} unit={spec.unit} top={top} />
-        : <ProcessRows rows={process?.rows ?? []} />}
+        : <ProcessRows rows={process?.rows ?? []} iconPacks={iconPacks} />}
+      {needsIconCredit && <Footer>{streamlineIconCredit}</Footer>}
     </Notebook>
   );
 }
 
-function ProcessRows({ rows }: { rows: ReturnType<typeof layoutProcess>['rows'] }) {
+function ProcessRows({ rows, iconPacks }: { rows: ReturnType<typeof layoutProcess>['rows']; iconPacks?: IconPacks }) {
   const { theme } = useSketch();
-  return rows.map(({ y, label, caption, captionY }, index) => {
+  return rows.map(({ y, label, caption, captionY, icon }, index) => {
     const previous = rows[index - 1];
+    const number = <>
+      <SketchShape kind="ellipse" x={70} y={y + 10} w={45} h={45} seed={1401 + index * 3} fill={theme.wash} />
+      <Label x={70} y={y + 19} hand size={24} anchor="middle">{index + 1}</Label>
+    </>;
     return (
       <Reveal step={index} key={index}>
         {previous && <Arrow from={[70, previous.y + 37]} to={[70, y - 16]} seed={1400 + index * 3} color={theme.green} />}
-        <SketchShape kind="ellipse" x={70} y={y + 10} w={45} h={45} seed={1401 + index * 3} fill={theme.wash} />
-        <Label x={70} y={y + 19} hand size={24} anchor="middle">{index + 1}</Label>
+        {icon ? <DiagramIcon icon={icon} iconPacks={iconPacks} x={47.5} y={y - 12.5} size={45} fallback={number} /> : number}
         <Lines x={112} y={y + 5} hand size={30} weight={700} lines={label} leading={0.97} />
         <Lines x={113} y={captionY} lines={caption} size={21} color={theme.muted} leading={1.05} />
       </Reveal>

@@ -49,7 +49,7 @@ export function layoutProcess(steps: readonly ProcessStep[], top: number) {
     const y = bottom;
     const captionY = y + 34 + (label.length - 1) * 29;
     bottom = captionY + caption.length * 22 + 35;
-    return { label, caption, y, captionY };
+    return { label, caption, y, captionY, icon: step.icon };
   });
   return { rows, bottom };
 }

@@ -36,7 +36,7 @@ try {
       const id = await study.getAttribute('data-study-id');
       const article = page.locator(`[data-story="${id}"]`);
       try {
-        const files = await article.locator('[data-static-export] svg').evaluate(async (svg, url) => {
+        const files = await article.locator('[data-static-export] > svg').evaluate(async (svg, url) => {
           const { createGraphicBlob } = await import(url);
           const title = svg.querySelector('title').textContent;
           return Promise.all(['svg', 'html', 'png'].map(async format => {
@@ -51,7 +51,7 @@ try {
       } catch (error) {
         throw new Error(`Failed to export ${palette}/${id}`, { cause: error });
       }
-      await article.locator('.figure-frame svg').screenshot({ path: resolve(folder, `${id}-browser.png`) });
+      await article.locator('.figure-frame > svg').screenshot({ path: resolve(folder, `${id}-browser.png`) });
       count += 4;
     }
   }

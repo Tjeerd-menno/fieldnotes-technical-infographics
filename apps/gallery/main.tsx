@@ -34,7 +34,7 @@ function StoryCard({ story, theme }: { story: Story; theme: Theme }) {
     setError('');
     setStatus('');
     try {
-      const svg = exportRef.current?.querySelector('svg');
+      const svg = exportRef.current?.querySelector<SVGSVGElement>('svg[data-notebook]');
       if (!svg) throw new Error('Export source missing');
       await exportGraphic(svg, story.id, story.title, format);
       setStatus(`${format.toUpperCase()} download prepared.`);
@@ -230,7 +230,7 @@ import '@fieldnotes/infographics/fonts.css';
 
 const spec = parseFigure(yourJson);
 <SpecFigure spec={spec} />;`}</code></pre></div>
-              <div><h3>From an original composition</h3><p>Compose marks inside a Notebook. Use StoryFigure to add playback stages and export a complete static view.</p>
+              <div><h3>From an original composition</h3><p>Compose icons, arrows and annotations inside a Notebook. Use StoryFigure to add playback stages and export a complete static view.</p>
                 <a href={`${repository}#author-a-figure`}>Read the authoring guide ↗</a></div>
             </div>
           </section>

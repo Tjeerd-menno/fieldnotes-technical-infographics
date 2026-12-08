@@ -33,7 +33,7 @@ function htmlDocument(markup: string, title: string) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${encoded}</title>
-<style>body{margin:0;display:grid;min-height:100vh;place-items:center;background:#e8e7e0}svg{display:block;width:min(100%,1200px);height:auto}</style>
+<style>body{margin:0;display:grid;min-height:100vh;place-items:center;background:#e8e7e0}body>svg{display:block;width:min(100%,1200px);height:auto}</style>
 </head><body>${markup}</body></html>`;
 }
 

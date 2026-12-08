@@ -5,7 +5,10 @@ export type FigureContent = {
   description: string;
 };
 
-export type ProcessStep = { label: string; caption: string };
+/** A local SVG reference in the form `pack:name`. */
+export type IconReference = `${string}:${string}`;
+
+export type ProcessStep = { label: string; caption: string; icon?: IconReference };
 export type BarDatum = { label: string; value: number };
 
 export type ProcessSpec = FigureContent & {
@@ -59,10 +62,18 @@ export function parseFigure(value: unknown): FigureSpec {
     const steps = items(input.steps, 'steps').map((item, index) => {
       const path = `steps[${index}]`;
       const step = record(item, path);
-      return {
+      const content: ProcessStep = {
         label: text(step.label, `${path}.label`),
         caption: text(step.caption, `${path}.caption`)
       };
+      if (step.icon !== undefined) {
+        const icon = text(step.icon, `${path}.icon`);
+        if (!/^[a-z0-9][a-z0-9_-]*:[a-z0-9][a-z0-9_-]*$/.test(icon)) {
+          throw new TypeError(`${path}.icon must be a lowercase pack:name reference`);
+        }
+        content.icon = icon as IconReference;
+      }
+      return content;
     });
     return { ...content, kind: 'process', steps };
   }
