@@ -2,10 +2,31 @@ const guides = [
   { id: 'guide-quickstart', title: 'Render your first figure' },
   { id: 'guide-icons', title: 'Use an icon pack' },
   { id: 'guide-motion', title: 'Animate a story' },
-  { id: 'guide-export', title: 'Export a figure' }
+  { id: 'guide-export', title: 'Export a figure' },
+  { id: 'guide-agent-prompts', title: 'Agent skill prompts' }
 ];
 
 const sampleSource = 'https://github.com/Tjeerd-menno/fieldnotes-technical-infographics/blob/main/examples';
+const pluginGuide = 'https://github.com/Tjeerd-menno/fieldnotes-technical-infographics/blob/main/plugins/fieldnotes/README.md';
+
+const agentPrompts = [
+  {
+    title: 'Turn a runbook into an icon diagram',
+    request: 'Read docs/runbooks/import.md and make a process diagram for an on-call engineer. Use an icon or labeled SVG illustration for each major component. Include the documented failure and retry paths, and flag any missing transition in the notes. Deliver an editable SVG and a text alternative that describes the sequence.'
+  },
+  {
+    title: 'Animate an architecture walkthrough',
+    request: 'Read docs/architecture.md and trace the request path for a new contributor. Make a Fieldnotes story that uses Motion to follow each documented hop, with a caption for each stage. Include manual steps, a reduced-motion view, and a complete static SVG.'
+  },
+  {
+    title: 'Illustrate results from structured data',
+    request: 'Read results.json and compare the reported build times for the build team. Make a bar figure with a zero baseline, labeled units, and a note on any reported sample sizes or uncertainty. Deliver the editable figure spec, a rendered SVG, and a short description of the main result.'
+  },
+  {
+    title: 'Review and refine an existing figure',
+    request: 'Review src/figures/snapshot-recovery.tsx against docs/recovery.md. Improve labels and spacing using the project’s theme, and check that the text alternative explains each outcome. Exercise the figure at mobile width and export SVG and PNG. Report which checks you ran and what changed.'
+  }
+];
 
 function Code({ children, label }: { children: string; label: string }) {
   return <pre tabIndex={0} role="region" aria-label={label}><code>{children}</code></pre>;
@@ -122,6 +143,17 @@ export function downloadFigure(svg: SVGSVGElement) {
   return exportGraphic(svg, 'log-a-reading', 'Log a reading', 'svg');
 }`}</Code>
             <p>Open the exported file offline and check labels, reading order, and any icon credits. In the Fieldnotes checkout, <code>npm run verify</code> runs the build, interaction tests, and batch exports.</p>
+          </article>
+
+          <article id="guide-agent-prompts" aria-labelledby="guide-agent-prompts-title">
+            <h3 id="guide-agent-prompts-title">Agent skill prompts</h3>
+            <p>Install the Fieldnotes plugin in Claude Code, Codex, or GitHub Copilot. Paste a prompt into a new agent session and replace the example paths with your own files. <a href={pluginGuide}>Plugin installation guide</a></p>
+            {agentPrompts.map(({ title, request }) => (
+              <section key={title} className="agent-prompt">
+                <h4>{title}</h4>
+                <blockquote>Use the Fieldnotes technical-infographics skill. {request}</blockquote>
+              </section>
+            ))}
           </article>
         </div>
       </div>

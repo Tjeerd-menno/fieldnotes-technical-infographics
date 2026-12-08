@@ -39,4 +39,6 @@ Check out the desired revision and pass its absolute path to the host's `plugin 
 
 Try: “Use the technical-infographics skill to turn `docs/architecture.md` into an annotated Fieldnotes figure with three stages, a text alternative, and an editable SVG.”
 
+[Browse sample prompts](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/#guide-agent-prompts) for diagrams, animated walkthroughs, data figures, and revisions.
+
 Use the Fieldnotes library already in your project or download the library tarball from the [latest Fieldnotes release](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics/releases/latest). To build your own tarball, run `npm ci` and `npm pack` in a Fieldnotes clone. Then run `npm install /path/to/fieldnotes-infographics-0.3.0.tgz` in your React project, using the filename you downloaded or built. [Framework authoring guide](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#author-a-figure)
