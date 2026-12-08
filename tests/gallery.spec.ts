@@ -230,6 +230,15 @@ test('authoring guides open directly and link to a reduced-motion study offline'
   await index.getByRole('link', { name: 'Present with Slidev' }).click();
   await expect(page).toHaveURL(/#guide-slidev$/);
   await expect(page.getByRole('link', { name: 'Open the annotated example deck' })).toHaveAttribute('href', /\/slides\/$/);
+  const slidevGuide = page.getByRole('article', { name: 'Present with Slidev' });
+  await slidevGuide.getByRole('link', { name: 'Run Codex with Windows MXC' }).click();
+  await expect(page).toHaveURL(/#guide-windows-mxc$/);
+  const mxcGuide = page.getByRole('article', { name: 'Run Codex with Windows MXC' });
+  await expect(mxcGuide.getByRole('region', { name: 'Start sandboxed Codex with MXC' }))
+    .toHaveText('codex -c windows.sandbox=mxc --sandbox workspace-write');
+  await expect(mxcGuide.getByRole('region', { name: 'Exact MXC verification command' }))
+    .toHaveText('codex -c windows.sandbox=mxc -a never exec --ephemeral --skip-git-repo-check -s workspace-write --color never --json -');
+  await expect(mxcGuide).toContainText('zero page errors');
   await index.getByRole('link', { name: 'Animate a story' }).click();
   await expect(page).toHaveURL(/#guide-motion$/);
   await expect(page.getByRole('region', { name: 'Play, pause, and step through a story' })).toContainText('usePlayback');
