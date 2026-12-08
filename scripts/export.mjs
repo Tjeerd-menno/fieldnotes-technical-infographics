@@ -1,11 +1,13 @@
 import { chromium } from '@playwright/test';
-import { access, mkdir } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const gallery = resolve('dist/index.html');
 const output = resolve('exports');
 await access(gallery);
+const exporter = await readFile(resolve('lib/export.js'));
+const exporterUrl = `data:text/javascript;base64,${exporter.toString('base64')}`;
 
 const browser = await chromium.launch();
 try {
@@ -13,8 +15,7 @@ try {
     viewport: { width: 1440, height: 1000 },
     deviceScaleFactor: 2,
     offline: true,
-    reducedMotion: 'reduce',
-    acceptDownloads: true
+    reducedMotion: 'reduce'
   });
   await page.goto(pathToFileURL(gallery).href);
   await page.evaluate(() => document.fonts.ready);
@@ -33,13 +34,22 @@ try {
     for (const study of studies) {
       await study.click();
       const id = await study.getAttribute('data-study-id');
-      const article = page.locator('[data-story]');
-      for (const format of ['SVG', 'HTML', 'PNG']) {
-        const [download] = await Promise.all([
-          page.waitForEvent('download'),
-          article.getByRole('button', { name: `${format} ↓` }).click()
-        ]);
-        await download.saveAs(resolve(folder, download.suggestedFilename()));
+      const article = page.locator(`[data-story="${id}"]`);
+      try {
+        const files = await article.locator('[data-static-export] svg').evaluate(async (svg, url) => {
+          const { createGraphicBlob } = await import(url);
+          const title = svg.querySelector('title').textContent;
+          return Promise.all(['svg', 'html', 'png'].map(async format => {
+            const blob = await createGraphicBlob(svg, title, format);
+            const bytes = new Uint8Array(await blob.arrayBuffer());
+            return { format, base64: bytes.toBase64() };
+          }));
+        }, exporterUrl);
+        await Promise.all(files.map(({ format, base64 }) =>
+          writeFile(resolve(folder, `${id}.${format}`), Buffer.from(base64, 'base64'))
+        ));
+      } catch (error) {
+        throw new Error(`Failed to export ${palette}/${id}`, { cause: error });
       }
       await article.locator('.figure-frame svg').screenshot({ path: resolve(folder, `${id}-browser.png`) });
       count += 4;
