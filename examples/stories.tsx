@@ -5,6 +5,14 @@ import {
 } from '../packages/infographics/primitives';
 import { requestDelivery } from './request-delivery';
 import { observationAlert } from './observation-alert';
+import { cacheAside } from './cache-aside';
+import { snapshotRecovery } from './snapshot-recovery';
+
+export type GalleryStory = Story & {
+  number: string;
+  kind: string;
+  source?: { title: string; url: string };
+};
 
 function EventSourcing() {
   const { theme } = useSketch();
@@ -177,7 +185,7 @@ function ChartStory() {
   );
 }
 
-export const stories = [
+export const stories: readonly GalleryStory[] = [
   {
     id: 'event-sourcing', number: '01', title: 'Event sourcing', kind: 'Architecture',
     description: 'An order command goes to the aggregate. Accepted events are appended to a stream and replayed to build an order overview.',
@@ -230,5 +238,7 @@ export const stories = [
     Graphic: ChartStory
   },
   requestDelivery,
-  observationAlert
-] satisfies readonly (Story & { kind: string })[];
+  observationAlert,
+  cacheAside,
+  snapshotRecovery
+];

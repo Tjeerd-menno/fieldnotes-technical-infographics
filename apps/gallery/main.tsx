@@ -5,7 +5,8 @@ import {
   isThemeName, StoryFigure, stageAtProgress, themes, usePlayback, type Story, type Theme, type ThemeName
 } from '../../packages/infographics';
 import { exportGraphic, type ExportFormat } from '../../packages/infographics/export';
-import { stories } from '../../examples/stories';
+import { stories, type GalleryStory } from '../../examples/stories';
+import { AuthoringGuides } from './AuthoringGuides';
 import { ReplayPlate } from './ReplayPlate';
 import '../../packages/infographics/fonts.css';
 import './styles.css';
@@ -22,7 +23,7 @@ function FigureFrame({ story, theme, stage }: { story: Story; theme: Theme; stag
   );
 }
 
-function StoryCard({ story, theme }: { story: Story; theme: Theme }) {
+function StoryCard({ story, theme }: { story: GalleryStory; theme: Theme }) {
   const playback = usePlayback(story.steps.length);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
@@ -77,6 +78,7 @@ function StoryCard({ story, theme }: { story: Story; theme: Theme }) {
         <summary>Read the figure</summary>
         <p>{story.description}</p>
         <ol>{story.steps.map((step, index) => <li key={index}>{step}</li>)}</ol>
+        {story.source && <p><a href={story.source.url}>{story.source.title}</a></p>}
       </details>
       <p className="sr-only" role="status">{status}</p>
       {error && <p role="alert">{error}</p>}
@@ -132,12 +134,17 @@ function App() {
       return 'paper';
     }
   });
-  const [selected, setSelected] = useState(0);
-  const story = stories[selected];
+  const [selected, setSelected] = useState(stories[0].id);
+  const story = stories.find(candidate => candidate.id === selected) ?? stories[0];
   const theme = themes[themeName];
   const themeStyles = Object.fromEntries(
     Object.entries(theme).map(([key, value]) => [`--${key}`, value])
   ) as CSSProperties;
+
+  useEffect(() => {
+    const target = document.getElementById(window.location.hash.slice(1));
+    target?.scrollIntoView({ behavior: 'instant' });
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = themeName;
@@ -158,7 +165,7 @@ function App() {
           <nav aria-label="Main navigation">
             <a href="#gallery">Field studies</a>
             <a href="#scroll">Scroll story</a>
-            <a href="#author">Authoring</a>
+            <a href="#author">Guides</a>
           </nav>
           <label className="theme">
             <span>Paper</span>
@@ -195,9 +202,9 @@ function App() {
             <div className="notebook-layout">
               <nav className="study-index" aria-label="Field study index">
                 <ul>
-                  {stories.map((entry, index) => (
+                  {stories.map(entry => (
                     <li key={entry.id}>
-                      <button data-study-id={entry.id} aria-pressed={index === selected} onClick={() => setSelected(index)}>
+                      <button data-study-id={entry.id} aria-pressed={entry.id === story.id} onClick={() => setSelected(entry.id)}>
                         <span className="index-number">{entry.number}</span>
                         <span><span className="index-title">{entry.title}</span><span className="index-kind">{entry.kind}</span></span>
                         <span className="index-arrow" aria-hidden="true">↗</span>
@@ -218,22 +225,7 @@ function App() {
             <ScrollStudy theme={theme} />
           </section>
 
-          <section id="author" className="author" aria-labelledby="author-title">
-            <div className="section-head">
-              <h2 id="author-title">Draw your own</h2>
-              <p>Render a typed process or dataset, or compose a custom illustration with React and SVG.</p>
-            </div>
-            <div className="author-grid">
-              <div><h3>From a structured definition</h3><pre><code>{`import { SpecFigure } from '@fieldnotes/infographics';
-import { parseFigure } from '@fieldnotes/infographics/core';
-import '@fieldnotes/infographics/fonts.css';
-
-const spec = parseFigure(yourJson);
-<SpecFigure spec={spec} />;`}</code></pre></div>
-              <div><h3>From an original composition</h3><p>Compose icons, arrows and annotations inside a Notebook. Use StoryFigure to add playback stages and export a complete static view.</p>
-                <a href={`${repository}#author-a-figure`}>Read the authoring guide ↗</a></div>
-            </div>
-          </section>
+          <AuthoringGuides openStudy={setSelected} />
         </main>
         <footer className="site-footer shell">
           <a href="#top" className="wordmark">Fieldnotes<span>.</span></a>

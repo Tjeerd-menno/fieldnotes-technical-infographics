@@ -118,16 +118,32 @@ h1, h2, h3, p { margin-block: 0; }
 .static-story { position: static; }
 .scroll-meter { height: 3px; margin-bottom: 9px; background: var(--grid); }
 .scroll-meter > div { height: 100%; background: var(--red); transform-origin: left center; }
-.author-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 30px; }
-.author-grid h3 { font: 700 33px/1.05 var(--heading); margin-bottom: 12px; }
-.author-grid p { margin-bottom: 12px; color: var(--muted); }
-.author-grid pre { overflow-x: auto; border: 1px solid var(--rule); background: var(--surface); padding: 13px; margin: 0; font: 500 12px/1.7 var(--mono); }
+.guide-layout { display: grid; grid-template-columns: minmax(180px, 0.27fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 46px); }
+.guide-index { align-self: start; position: sticky; top: 20px; }
+.guide-index ul { border-top: 1px solid var(--rule); list-style: none; padding: 0; margin: 0; }
+.guide-index a { display: block; padding: 11px 8px; border-bottom: 1px solid var(--rule); font: 500 14px/1.4 var(--ui); }
+.guide-index a:hover { background: var(--greenWash); }
+.guide-articles { min-width: 0; max-width: 780px; }
+.guide-articles article + article { border-top: 1px solid var(--rule); margin-top: 37px; padding-top: 27px; }
+.guide-articles h3 { font: 700 36px/1.1 var(--heading); margin-bottom: 11px; }
+.guide-articles p, .guide-articles ol, .guide-articles dl { margin: 12px 0; }
+.guide-articles ol { padding-left: 1.4em; }
+.guide-articles li + li { margin-top: 5px; }
+.guide-articles dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; }
+.guide-articles dt { font-weight: 700; }
+.guide-articles dd { margin: 0; }
+.guide-articles code { font: 500 0.81em/1.6 var(--mono); overflow-wrap: anywhere; }
+.guide-articles pre { overflow-x: auto; border: 1px solid var(--rule); border-left: 3px solid var(--green); background: var(--surface); padding: 13px 15px; margin: 14px 0; }
+.guide-articles pre code { overflow-wrap: normal; }
 .site-footer { margin-top: 74px; padding-block: 23px 34px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 18px; align-items: center; }
 .site-footer div { display: flex; flex-wrap: wrap; gap: 10px 20px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 890px) {
   .notebook-layout { grid-template-columns: minmax(0, 1fr); gap: 17px; }
+  .guide-layout { grid-template-columns: minmax(0, 1fr); }
+  .guide-index { position: static; }
+  .guide-index ul { display: flex; flex-wrap: wrap; gap: 2px 9px; }
   .study-index ul { display: flex; overflow-x: auto; border: 0; gap: 5px; padding: 4px; margin: -4px; }
   .study-index li { flex: 0 0 auto; border: 1px solid var(--rule); }
   .study-index button { grid-template-columns: auto auto; gap: 7px; padding: 6px 9px; }
@@ -146,7 +162,6 @@ h1, h2, h3, p { margin-block: 0; }
   .pan-hint { display: block; color: var(--muted); font: 12px/1.4 var(--ui); margin-top: 7px; }
   .sticky-story { max-width: 100%; }
   .scroll-story { height: 190vh; }
-  .author-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
