@@ -22,6 +22,22 @@ codex plugin add fieldnotes@fieldnotes-plugins
 
 In the desktop app, open the repository as a project and install **Fieldnotes** from its marketplace in the Plugins directory. Start a new chat and ask for the `technical-infographics` skill. [Codex plugin documentation](https://developers.openai.com/codex/plugins)
 
+### Windows MXC workaround
+
+If Codex CLI reports `registered Core process has no package identity`, launch it from your project in PowerShell with the Microsoft Execution Containers (MXC) backend. This selects MXC for the new session and keeps the `workspace-write` sandbox active. MXC requires a compatible Windows 11 build and permission under the device's managed policy. [OpenAI's MXC compatibility guide](https://learn.chatgpt.com/docs/windows/windows-sandbox#mxc-compatibility)
+
+```powershell
+codex -c windows.sandbox=mxc --sandbox workspace-write
+```
+
+The automated verification used the exact command below in the extracted Slidev starter. The prompt was piped to Codex on standard input.
+
+```powershell
+codex -c windows.sandbox=mxc -a never exec --ephemeral --skip-git-repo-check -s workspace-write --color never --json -
+```
+
+On the tested Windows host, the MXC sandbox allowed a write inside the workspace and denied a write to a sibling folder with `EPERM`. In one run, Codex CLI 0.174.0 loaded the Fieldnotes v0.4.0 `technical-infographics` skill, authored a three-slide deck and SVG figure, and passed `npm run check` and `npm run build`. Codex served the deck locally and verified both click reveals, rewind, and reduced motion in Chromium with zero page errors. It also exported the three-page PDF. [Windows MXC guide on GitHub Pages](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/#guide-windows-mxc)
+
 ## GitHub Copilot
 
 ```sh

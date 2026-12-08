@@ -4,6 +4,7 @@ const guides = [
   { id: 'guide-motion', title: 'Animate a story' },
   { id: 'guide-export', title: 'Export a figure' },
   { id: 'guide-slidev', title: 'Present with Slidev' },
+  { id: 'guide-windows-mxc', title: 'Run Codex with Windows MXC' },
   { id: 'guide-agent-prompts', title: 'Agent skill prompts' }
 ];
 
@@ -160,6 +161,17 @@ export function downloadFigure(svg: SVGSVGElement) {
               <li>Advance and rewind in presenter view, then run <code>npm run export</code> for a PDF of the complete slides. Add <code>-- --with-clicks</code> to include each intermediate state.</li>
             </ol>
             <p>For a static slide you can also use an exported SVG as a Markdown image with descriptive alt text.</p>
+            <p><a href="#guide-windows-mxc">Run Codex with Windows MXC</a> if the default sandbox reports a package-identity error.</p>
+          </article>
+
+          <article id="guide-windows-mxc" aria-labelledby="guide-windows-mxc-title">
+            <h3 id="guide-windows-mxc-title">Run Codex with Windows MXC</h3>
+            <p>If Codex CLI reports <code>registered Core process has no package identity</code>, launch it from your project in PowerShell with the Microsoft Execution Containers (MXC) backend. This selects MXC for the new session and keeps the <code>workspace-write</code> sandbox active.</p>
+            <Code label="Start sandboxed Codex with MXC">{'codex -c windows.sandbox=mxc --sandbox workspace-write'}</Code>
+            <p>The automated test piped its prompt on standard input in the extracted Slidev starter.</p>
+            <Code label="Exact MXC verification command">{'codex -c windows.sandbox=mxc -a never exec --ephemeral --skip-git-repo-check -s workspace-write --color never --json -'}</Code>
+            <p>On the tested Windows host, MXC allowed a write inside the workspace and denied a write to a sibling folder with <code>EPERM</code>. In one run, Codex CLI 0.174.0 loaded the Fieldnotes v0.4.0 <code>technical-infographics</code> skill, authored a three-slide deck and SVG figure, and passed <code>npm run check</code> and <code>npm run build</code>. Codex served the deck locally and verified both click reveals, rewind, and reduced motion in Chromium with zero page errors. It also exported the three-page PDF.</p>
+            <p>MXC requires a compatible Windows 11 build and permission under the device's managed policy. <a href="https://learn.chatgpt.com/docs/windows/windows-sandbox#mxc-compatibility">OpenAI's MXC compatibility guide</a> · <a href={`${pluginGuide}#windows-mxc-workaround`}>Fieldnotes plugin install guide</a></p>
           </article>
 
           <article id="guide-agent-prompts" aria-labelledby="guide-agent-prompts-title">
