@@ -1,0 +1,14 @@
+{
+  "name": "fieldnotes-plugins",
+  "description": "Fieldnotes authoring tools for technical infographics and animated visual explanations.",
+  "owner": {
+    "name": "Fieldnotes"
+  },
+  "plugins": [
+    {
+      "name": "fieldnotes",
+      "description": "Create editable editorial technical infographics and animated visual explanations with Fieldnotes.",
+      "source": "./plugins/fieldnotes"
+    }
+  ]
+}

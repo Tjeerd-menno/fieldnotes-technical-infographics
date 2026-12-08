@@ -1,0 +1,11 @@
+{
+  "name": "fieldnotes",
+  "version": "0.2.0",
+  "description": "Create editable editorial technical infographics and animated visual explanations with Fieldnotes.",
+  "author": {
+    "name": "Fieldnotes"
+  },
+  "homepage": "https://github.com/Tjeerd-menno/fieldnotes-technical-infographics",
+  "repository": "https://github.com/Tjeerd-menno/fieldnotes-technical-infographics",
+  "displayName": "Fieldnotes"
+}

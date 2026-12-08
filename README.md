@@ -2,6 +2,10 @@
 
 Fieldnotes is a React and SVG framework for explaining technical systems through illustrated, annotated figures. It includes a scientific-notebook design system, five worked studies, staged playback, and offline exports.
 
+## Install the agent plugin
+
+Install **Fieldnotes** in Claude Code, Codex, or GitHub Copilot from this repository's marketplace. The shared `technical-infographics` skill guides the agent from source material through layout, animation, and export. The [plugin installation guide](plugins/fieldnotes/README.md) includes commands, desktop options, and a sample prompt. [GitHub Actions](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics/actions) publishes the plugin ZIP and the companion React library tarball.
+
 ## Run locally
 
 Use Node.js 22.12+, 24, or 26 on supported LTS/current lines.
@@ -107,7 +111,7 @@ examples/               Authored gallery studies and source data
 apps/gallery/           Demonstration gallery and authoring quickstart
 tests/                  Vitest and offline Playwright coverage
 scripts/export.mjs      Batch figure exports and reference screenshots
-.agents/skills/         Technical-infographics authoring workflow
+plugins/fieldnotes/     Shared authoring skill and host manifests
 ```
 
 One npm package keeps the components and token contracts in sync. The gallery imports the same library sources used by the package build. Manual compositions remain suitable for specialized diagrams; the structured renderer covers linear processes and zero-based bars. Layout engines and icon libraries can be integrated by a consumer when a composition needs them. Use `npm run verify` after updating the lockfile. CI runs the same checks and builds downloadable artifacts.
