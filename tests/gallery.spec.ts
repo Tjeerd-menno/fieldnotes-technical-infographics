@@ -221,7 +221,12 @@ test('authoring guides open directly and link to a reduced-motion study offline'
   await page.goto(`${galleryUrl}#guide-icons`);
   await expect(page.getByRole('heading', { name: 'Use an icon pack' })).toBeInViewport();
   const index = page.getByRole('navigation', { name: 'Authoring guide contents' });
-  await expect(index.getByRole('link')).toHaveCount(4);
+  await expect(index.getByRole('link')).toHaveCount(5);
+  await index.getByRole('link', { name: 'Agent skill prompts' }).click();
+  await expect(page).toHaveURL(/#guide-agent-prompts$/);
+  const prompts = page.getByRole('article', { name: 'Agent skill prompts' });
+  await expect(prompts.locator('blockquote')).toHaveCount(4);
+  await expect(prompts.locator('blockquote').first()).toContainText('Use the Fieldnotes technical-infographics skill.');
   await index.getByRole('link', { name: 'Animate a story' }).click();
   await expect(page).toHaveURL(/#guide-motion$/);
   await expect(page.getByRole('region', { name: 'Play, pause, and step through a story' })).toContainText('usePlayback');
