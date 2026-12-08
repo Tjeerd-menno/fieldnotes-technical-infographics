@@ -1,8 +1,61 @@
 import { chromium } from '@playwright/test';
-import { spawn } from 'node:child_process';
-import { mkdir, access } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-const out=resolve('exports');await mkdir(out,{recursive:true});await access('dist/index.html');
-const vite=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4181','--strictPort'],{stdio:'inherit'});
-let browser;
-try{let ready=false;for(let i=0;i<60;i++){try{const r=await fetch('http://127.0.0.1:4181/');if(r.ok){ready=true;break;}}catch{}if(vite.exitCode!==null)break;await new Promise(r=>setTimeout(r,200));}if(!ready)throw new Error('Preview server unavailable');browser=await chromium.launch();const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:2,reducedMotion:'reduce',acceptDownloads:true});await page.goto('http://127.0.0.1:4181/');await page.evaluate(()=>document.fonts.ready);for(const theme of ['paper','night','blueprint']){await page.getByLabel('Theme',{exact:true}).selectOption(theme);await mkdir(resolve(out,theme),{recursive:true});const cards=page.locator('[data-story]');for(let i=0;i<await cards.count();i++){const card=cards.nth(i);for(const format of ['SVG','HTML','PNG']){const [download]=await Promise.all([page.waitForEvent('download'),card.getByRole('button',{name:`${format} ↓`}).click()]);await download.saveAs(resolve(out,theme,download.suggestedFilename()));}await card.locator('.figure-frame').screenshot({path:resolve(out,theme,`${await card.getAttribute('data-story')}-browser.png`)});}}console.log(`Exported all figures to ${out}`);}finally{await browser?.close();vite.kill();}
+import { pathToFileURL } from 'node:url';
+
+const gallery = resolve('dist/index.html');
+const output = resolve('exports');
+await access(gallery);
+const exporter = await readFile(resolve('lib/export.js'));
+const exporterUrl = `data:text/javascript;base64,${exporter.toString('base64')}`;
+
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 1000 },
+    deviceScaleFactor: 2,
+    offline: true,
+    reducedMotion: 'reduce'
+  });
+  await page.goto(pathToFileURL(gallery).href);
+  await page.evaluate(() => document.fonts.ready);
+
+  const theme = page.getByLabel('Theme', { exact: true });
+  const palettes = await theme.locator('option').evaluateAll(options => options.map(option => option.value));
+  const studies = await page.locator('[data-study-id]').all();
+  if (!palettes.length || !studies.length) throw new Error('Gallery has no studies or paper themes');
+
+  let count = 0;
+  for (const palette of palettes) {
+    await theme.selectOption(palette);
+    const folder = resolve(output, palette);
+    await mkdir(folder, { recursive: true });
+
+    for (const study of studies) {
+      await study.click();
+      const id = await study.getAttribute('data-study-id');
+      const article = page.locator(`[data-story="${id}"]`);
+      try {
+        const files = await article.locator('[data-static-export] svg').evaluate(async (svg, url) => {
+          const { createGraphicBlob } = await import(url);
+          const title = svg.querySelector('title').textContent;
+          return Promise.all(['svg', 'html', 'png'].map(async format => {
+            const blob = await createGraphicBlob(svg, title, format);
+            const bytes = new Uint8Array(await blob.arrayBuffer());
+            return { format, base64: bytes.toBase64() };
+          }));
+        }, exporterUrl);
+        await Promise.all(files.map(({ format, base64 }) =>
+          writeFile(resolve(folder, `${id}.${format}`), Buffer.from(base64, 'base64'))
+        ));
+      } catch (error) {
+        throw new Error(`Failed to export ${palette}/${id}`, { cause: error });
+      }
+      await article.locator('.figure-frame svg').screenshot({ path: resolve(folder, `${id}-browser.png`) });
+      count += 4;
+    }
+  }
+  console.log(`Exported ${count} files to ${output}`);
+} finally {
+  await browser.close();
+}

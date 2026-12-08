@@ -1,7 +1,128 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Download, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-test('gallery, steps, theme persistence and no page errors',async({page})=>{const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await expect(page.locator('[data-story]')).toHaveCount(5);const card=page.locator('[data-story="event-sourcing"]');await card.getByRole('button',{name:'Step 1',exact:true}).click();await expect(card.getByRole('button',{name:'Step 1',exact:true})).toHaveAttribute('aria-pressed','true');await expect(card.locator('.step-caption')).toHaveText('A command expresses intent.');await card.getByRole('button',{name:'Show all'}).click();await expect(card.getByRole('button',{name:'Step 4'})).toHaveAttribute('aria-pressed','true');await page.getByLabel('Theme',{exact:true}).selectOption('night');await expect(page.locator('html')).toHaveAttribute('data-theme','night');await page.reload();await expect(page.getByLabel('Theme',{exact:true})).toHaveValue('night');expect(errors).toEqual([]);});
-test('playback advances, pauses and resets',async({page})=>{await page.goto('/');const card=page.locator('[data-story="event-sourcing"]');await card.getByRole('button',{name:'Play story'}).click();await expect(card.getByRole('button',{name:'Step 1',exact:true})).toHaveAttribute('aria-pressed','true');await expect(card.getByRole('button',{name:'Step 2',exact:true})).toHaveAttribute('aria-pressed','true',{timeout:3500});await card.getByRole('button',{name:'Pause'}).click();await expect(card.getByRole('button',{name:'Play story'})).toBeVisible();});
-test('scroll progresses through the narrative',async({page})=>{await page.goto('/');const scroll=page.locator('.scroll-story');await page.evaluate(()=>{const el=document.querySelector('.scroll-story')!;window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY,behavior:'instant'});});await expect(scroll.getByText('Step 1 / 4')).toBeVisible();await page.evaluate(()=>{const el=document.querySelector('.scroll-story')!;window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY+el.getBoundingClientRect().height-window.innerHeight,behavior:'instant'});});await expect(scroll.getByText('Step 4 / 4')).toBeVisible();});
-test('reduced motion and mobile do not overflow the page',async({page})=>{await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto('/');await expect(page.locator('.sticky-story')).toContainText('Static view');await expect(page.locator('[data-story="event-sourcing"]').getByRole('button',{name:'Play story'})).toBeDisabled();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);});
-test('static export contains all steps and embedded fonts',async({page})=>{await page.goto('/');const card=page.locator('[data-story="event-sourcing"]');await card.getByRole('button',{name:'Step 1',exact:true}).click();const [download]=await Promise.all([page.waitForEvent('download'),card.getByRole('button',{name:'SVG ↓'}).click()]);expect(download.suggestedFilename()).toBe('event-sourcing.svg');const content=await readFile((await download.path())!,'utf8');expect(content).toContain('OrderPaid');expect(content).toContain('Read model');expect(content).toContain('@font-face');expect(content).not.toContain('opacity: 0.07');const [png]=await Promise.all([page.waitForEvent('download'),card.getByRole('button',{name:'PNG ↓'}).click()]);expect((await readFile((await png.path())!)).subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a');const [html]=await Promise.all([page.waitForEvent('download'),card.getByRole('button',{name:'HTML ↓'}).click()]);expect(await readFile((await html.path())!,'utf8')).toContain('<svg');});
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+
+const galleryUrl = pathToFileURL(resolve('dist/index.html')).href;
+
+const study = (page: Page) => page.locator('[data-story]');
+const nextDownload = async (page: Page, format: string): Promise<Download> => {
+  const next = page.waitForEvent('download');
+  await study(page).getByRole('button', { name: `${format} ↓` }).click();
+  return next;
+};
+
+test('offline gallery, five studies, keyboard navigation and a persisted theme', async ({ page }) => {
+  const errors: string[] = [];
+  const network: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => {
+    if (/^https?:/.test(request.url())) network.push(request.url());
+  });
+  await page.context().setOffline(true);
+  await page.goto(galleryUrl);
+  await expect(page.getByRole('heading', { name: /Fieldnotes for complex ideas/ })).toBeVisible();
+  const index = page.getByRole('navigation', { name: 'Field study index' });
+  await expect(index.getByRole('button')).toHaveCount(5);
+  for (const button of await index.getByRole('button').all()) {
+    await button.focus();
+    await button.press('Enter');
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(study(page)).toHaveAttribute('data-story', (await button.getAttribute('data-study-id'))!);
+  }
+  await study(page).getByText('Read the figure').click();
+  await expect(study(page).getByText('JSON is the baseline', { exact: false })).toBeVisible();
+  await page.getByLabel('Theme', { exact: true }).selectOption('night');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
+  await page.reload();
+  await expect(page.getByLabel('Theme', { exact: true })).toHaveValue('night');
+  expect(await page.evaluate(async () => {
+    await document.fonts.ready;
+    return document.fonts.check('700 26px Caveat') && document.fonts.check('26px Newsreader');
+  })).toBe(true);
+  expect(errors).toEqual([]);
+  expect(network).toEqual([]);
+});
+
+test('manual steps and timed playback reveal only the current sequence', async ({ page }) => {
+  await page.goto(galleryUrl);
+  const card = study(page);
+  const frame = card.getByRole('region', { name: 'Event sourcing illustration' });
+  await card.getByRole('button', { name: 'Step 1', exact: true }).click();
+  await expect(card.locator('.step-caption')).toHaveText('A command expresses intent.');
+  await expect(frame.getByText('OrderPaid')).toHaveCSS('fill', 'rgb(36, 43, 36)');
+  await expect(frame.getByText('OrderPaid').locator('xpath=../..')).toHaveAttribute('aria-hidden', 'true');
+  await card.getByRole('button', { name: 'Show all' }).click();
+  await expect(card.getByRole('button', { name: 'Step 4', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await card.getByRole('button', { name: 'Play story' }).click();
+  await expect(card.getByRole('button', { name: 'Step 1', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(card.getByRole('button', { name: 'Step 2', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await card.getByRole('button', { name: 'Pause' }).click();
+  await expect(card.getByRole('button', { name: 'Play story' })).toBeEnabled();
+});
+
+test('scrolling to both endpoints updates the story', async ({ page }) => {
+  await page.goto(galleryUrl);
+  const section = page.locator('.scroll-story');
+
+  async function scrollAt(fraction: number) {
+    await section.evaluate((element, value) => {
+      const box = element.getBoundingClientRect();
+      scrollTo({ top: scrollY + box.top + value * (box.height - innerHeight), behavior: 'instant' });
+    }, fraction);
+  }
+
+  await scrollAt(0);
+  await expect(section.getByText('Step 1 / 4')).toBeVisible();
+  await scrollAt(1);
+  await expect(section.getByText('Step 4 / 4')).toBeVisible();
+});
+
+test('mobile panning and reduced-motion manual steps', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(galleryUrl);
+  await expect(page.getByText('Static view', { exact: true })).toBeVisible();
+  await expect(study(page).getByRole('button', { name: 'Play story' })).toBeDisabled();
+  await study(page).getByRole('button', { name: 'Step 2', exact: true }).click();
+  await expect(study(page).locator('.step-caption')).toContainText('checks business invariants');
+  const metrics = await page.evaluate(() => {
+    const frame = document.querySelector('.figure-frame')!;
+    return { page: document.documentElement.scrollWidth, frame: frame.clientWidth, content: frame.scrollWidth };
+  });
+  expect(metrics.page).toBeLessThanOrEqual(390);
+  expect(metrics.content).toBeGreaterThan(metrics.frame);
+});
+
+test('static downloads are complete during playback and remain readable offline', async ({ page }) => {
+  await page.goto(galleryUrl);
+  await study(page).getByRole('button', { name: 'Step 1', exact: true }).click();
+
+  const svgDownload = await nextDownload(page, 'SVG');
+  expect(svgDownload.suggestedFilename()).toBe('event-sourcing.svg');
+  const svg = await readFile(await svgDownload.path(), 'utf8');
+  expect(svg).toContain('OrderPaid');
+  expect(svg).toContain('Read model');
+  expect(svg).toContain('data:font/woff2');
+  expect(svg).not.toContain('aria-hidden="true" style=');
+  expect(await page.evaluate(markup => {
+    const node = new DOMParser().parseFromString(markup, 'image/svg+xml');
+    const root = node.documentElement;
+    return {
+      valid: root.localName === 'svg' && !node.querySelector('parsererror'),
+      title: root.querySelector('title')?.textContent,
+      description: Boolean(root.querySelector('desc')?.textContent),
+      text: Boolean(root.querySelector('text'))
+    };
+  }, svg)).toEqual({ valid: true, title: 'Event sourcing', description: true, text: true });
+
+  const png = await readFile(await (await nextDownload(page, 'PNG')).path());
+  expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1920, 1040]);
+
+  const html = await readFile(await (await nextDownload(page, 'HTML')).path(), 'utf8');
+  const document = await page.context().newPage();
+  await document.setContent(html);
+  await expect(document).toHaveTitle('Event sourcing');
+  await expect(document.getByRole('img', { name: 'Event sourcing' })).toBeVisible();
+});

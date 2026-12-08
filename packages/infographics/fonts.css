@@ -1,0 +1,18 @@
+@font-face {
+  font-family: Caveat;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/caveat/files/caveat-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: Caveat;
+  font-weight: 700;
+  font-display: swap;
+  src: url('@fontsource/caveat/files/caveat-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: Newsreader;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/newsreader/files/newsreader-latin-400-normal.woff2') format('woff2');
+}

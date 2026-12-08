@@ -3,3 +3,4 @@ dist/
 exports/
 playwright-report/
 test-results/
+lib/

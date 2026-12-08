@@ -1,0 +1,82 @@
+/** Content contracts that can be used without React or a browser. */
+export type FigureContent = {
+  id: string;
+  title: string;
+  description: string;
+};
+
+export type ProcessStep = { label: string; caption: string };
+export type BarDatum = { label: string; value: number };
+
+export type ProcessSpec = FigureContent & {
+  kind: 'process';
+  steps: readonly ProcessStep[];
+};
+
+export type BarsSpec = FigureContent & {
+  kind: 'bars';
+  unit: string;
+  data: readonly BarDatum[];
+};
+
+export type FigureSpec = ProcessSpec | BarsSpec;
+
+function record(value: unknown, path: string): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new TypeError(`${path} must be an object`);
+  }
+  return value as Record<string, unknown>;
+}
+
+function text(value: unknown, path: string): string {
+  if (typeof value !== 'string' || !value.trim()) {
+    throw new TypeError(`${path} must be a non-empty string`);
+  }
+  return value.trim();
+}
+
+function items(value: unknown, path: string): unknown[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new TypeError(`${path} must be a non-empty array`);
+  }
+  return Array.from(value);
+}
+
+/** Validate and normalize a declarative figure before rendering externally sourced data. */
+export function parseFigure(value: unknown): FigureSpec {
+  const input = record(value, 'Figure');
+  const id = text(input.id, 'id');
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
+    throw new TypeError('id must contain lowercase letters, digits and hyphens');
+  }
+  const content = {
+    id,
+    title: text(input.title, 'title'),
+    description: text(input.description, 'description')
+  };
+
+  if (input.kind === 'process') {
+    const steps = items(input.steps, 'steps').map((item, index) => {
+      const path = `steps[${index}]`;
+      const step = record(item, path);
+      return {
+        label: text(step.label, `${path}.label`),
+        caption: text(step.caption, `${path}.caption`)
+      };
+    });
+    return { ...content, kind: 'process', steps };
+  }
+  if (input.kind === 'bars') {
+    const unit = text(input.unit, 'unit');
+    const data = items(input.data, 'data').map((item, index) => {
+      const path = `data[${index}]`;
+      const datum = record(item, path);
+      if (typeof datum.value !== 'number' || !Number.isFinite(datum.value) || datum.value < 0) {
+        throw new TypeError(`${path}.value must be a finite, non-negative number`);
+      }
+      return { label: text(datum.label, `${path}.label`), value: datum.value };
+    });
+    return { ...content, kind: 'bars', unit, data };
+  }
+  throw new TypeError('kind must be process or bars');
+}

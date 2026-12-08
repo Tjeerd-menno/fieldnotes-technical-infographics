@@ -1,34 +1,70 @@
 {
-  "name": "technical-infographics",
-  "version": "0.1.0",
-  "private": true,
+  "name": "@fieldnotes/infographics",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && vite build",
     "preview": "vite preview",
     "test": "playwright test",
     "export": "node scripts/export.mjs",
-    "check": "npm run build && npm test"
+    "check": "npm run build && vitest run && playwright test",
+    "build:library": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json",
+    "test:unit": "vitest run",
+    "prepack": "npm run build:library",
+    "verify": "npm run check && node scripts/export.mjs"
   },
   "dependencies": {
-    "@fontsource/caveat": "^5.2.0",
-    "@fontsource/newsreader": "^5.2.0",
-    "d3-scale": "^4.0.2",
-    "motion": "^12.0.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "d3-scale": "^4.0.3",
+    "motion": "^15.0.1",
     "roughjs": "^4.6.6"
   },
   "devDependencies": {
-    "@playwright/test": "^1.51.0",
+    "@playwright/test": "^1.65.2",
     "@types/d3-scale": "^4.0.9",
-    "@types/node": "^22.0.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^4.3.4",
-    "typescript": "^5.8.2",
-    "vite": "^6.2.0",
-    "vite-plugin-singlefile": "^2.2.0"
-  }
+    "@types/node": "^22",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  },
+  "description": "Accessible editorial technical infographics with React and SVG",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tjeerd-menno/fieldnotes-technical-infographics.git"
+  },
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
+  "files": [
+    "lib/"
+  ],
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./core": {
+      "types": "./lib/core.d.ts",
+      "import": "./lib/core.js"
+    },
+    "./export": {
+      "types": "./lib/export.d.ts",
+      "import": "./lib/export.js"
+    },
+    "./fonts.css": "./lib/fonts.css"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "private": true,
+  "license": "UNLICENSED"
 }

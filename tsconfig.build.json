@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "./packages/infographics",
+    "outDir": "./lib"
+  },
+  "include": ["packages/infographics"],
+  "exclude": ["packages/infographics/library.ts"]
+}

@@ -1,91 +1,121 @@
-# Fieldnotes — technical infographics as code
+# Fieldnotes
 
-A Freehand-inspired, original design system and React component library for editorial technical illustrations. This project is a working-source starter, not a published npm package.
+Fieldnotes is a React and SVG framework for explaining technical systems through illustrated, annotated figures. It includes a scientific-notebook design system, five worked studies, staged playback, and offline exports.
 
 ## Run locally
 
-Requires Node.js 22+ and npm. From this directory:
+Use Node.js 22.12+, 24, or 26 on supported LTS/current lines.
 
 ```sh
-npm install
+npm ci
 npx playwright install chromium
 npm run dev
 ```
 
-Open the local URL printed by Vite. Choose Warm paper, Night ink or Blueprint, then explore the gallery or the scroll-driven narrative.
+`npm run build` builds the library in `lib/` and the gallery in `dist/`. Open `dist/index.html` in a browser to use the gallery offline. `npm run verify` runs the full build, Vitest, Chromium interaction tests, and batch export. Exports are written to `exports/<theme>/`.
 
-```sh
-npm run build       # TypeScript checking + a single-file interactive HTML build
-npm test            # Browser tests against dist (run build first)
-npm run export      # All 5 illustrations × 3 themes, SVG / PNG / HTML + browser screenshots
-npm run check       # Build and test
-```
+## Author a figure
 
-`dist/index.html` is intended to be a self-contained interactive gallery (Vite singlefile plugin, assets inlined); open it in a browser or host it on a static site. Individual HTML exports are **static**, not animated. SVG exports use selectable text, editable paths, semantic titles/descriptions and embedded Latin WOFF2 fonts. PNG uses a canvas at 2× logical resolution; browser screenshots are separately exported by the CLI because SVG font support in rasterizers varies. For non-Latin glyphs add appropriate font subsets. SVG editing applications may ignore embedded fonts; install Caveat and Newsreader locally if required. The source remains authoritative.
+Start with a source-backed point the reader should understand. Choose a composition that makes the relationship visible, then make the complete figure before applying animation. Use stage captions to explain what changes.
 
-## Architecture
+### Plot a process or a dataset
 
-```text
-src/
-  theme.ts          semantic tokens, three palettes
-  primitives.tsx    Notebook, SketchShape, Label, Lines, Heading,
-                    Reveal, Arrow, Note, Panel, Footer
-  stories.tsx       five original SVG compositions + story registry
-  export.ts         static SVG, standalone HTML and 2x PNG
-  main.tsx          gallery, theme switcher, play controls, scroll story
-  styles.css        responsive editorial layout
-scripts/export.mjs  Playwright batch exports
- tests/             browser validation
-.agents/skills/technical-infographics/   reusable agent instructions
-```
-
-Rough.js generates seeded SVG paths directly, not raster images. D3 scales map values to pixels; chart data is explicitly hypothetical. Motion (`motion/react`) handles stage reveals, arrow drawing, chart growth, a scroll-linked progress bar and scroll-driven stage selection. Motion's reduced-motion preference disables autoplay and scroll staging, while manual steps remain available. No backend, remote APIs, or runtime CDN is needed after a successful build.
-
-## Create a new infographic
-
-1. Define the message, audience, evidence and a four-or-fewer-step narrative.
-2. Add a `Story` to `src/stories.tsx`, with a unique ID, descriptive text, steps and a React graphic. The app supplies the `Notebook` context and stage state. Example:
+Use `parseFigure` on JSON received from an external source. It normalizes text, validates the figure kind and IDs, and requires finite, non-negative values for bars. `SpecFigure` draws a complete figure by default and includes the step descriptions or values in its SVG text alternative.
 
 ```tsx
-import { Arrow, Footer, Heading, Panel, Reveal, useSketch } from './primitives';
-import type { Story } from './stories';
+import { parseFigure } from '@fieldnotes/infographics/core';
+import { SpecFigure, themes } from '@fieldnotes/infographics';
+import '@fieldnotes/infographics/fonts.css';
 
-function MessageDeliveryGraphic() {
-  const { theme } = useSketch();
+const spec = parseFigure({
+  kind: 'bars',
+  id: 'example-latency',
+  title: 'Example latency',
+  description: 'Illustrative timings for two runs.',
+  unit: 'Milliseconds',
+  data: [{ label: 'First run', value: 18 }, { label: 'Second run', value: 25 }]
+});
+
+export default function Report() {
+  return <SpecFigure spec={spec} theme={themes.blueprint} />;
+}
+```
+
+A `process` definition uses the same `id`, `title`, and `description`. Supply `steps` as objects with a `label` and a `caption`. See the [temperature-probe example](examples/read-temperature.json). For both definitions, passing `stage={0}` shows the first item, and `staticMode` renders all items.
+
+### Compose a custom illustration
+
+Use SVG and deterministic sketch primitives for architecture, comparisons, timelines and other authored compositions. Keep the semantic information in a `Story` and the visual composition in a React component.
+
+```tsx
+import { Arrow, Heading, Label, Reveal, StoryFigure, type Story } from '@fieldnotes/infographics';
+import '@fieldnotes/infographics/fonts.css';
+
+function Delivery() {
   return <>
-    <Heading kicker="06 / messaging" title="Deliver a fact." subtitle="A publisher emits a message; a consumer handles it." />
-    <Reveal step={0}>
-      <Panel x={80} y={220} w={260} h={120} seed={201}
-        title="Publisher" lines={['OrderPlaced']} fill={theme.blueWash}/>
-    </Reveal>
+    <Heading kicker="Messaging" title="Deliver a fact." markerWidth={223} />
+    <Label x={60} y={230} hand size={35}>Publisher</Label>
     <Reveal step={1}>
-      <Arrow from={[345, 280]} to={[615, 280]} seed={202} label="event"/>
-      <Panel x={620} y={220} w={260} h={120} seed={203}
-        title="Consumer" lines={['Handle the event']} fill={theme.greenWash}/>
+      <Arrow from={[212, 219]} to={[597, 219]} seed={21} label="OrderPlaced" />
+      <Label x={622} y={230} hand size={35}>Consumer</Label>
     </Reveal>
-    <Footer>Delivery guarantees depend on the messaging infrastructure.</Footer>
   </>;
 }
 
-export const messageDelivery: Story = {
-  id: 'message-delivery', number: '06', title: 'Message delivery',
-  description: 'A publisher sends an event to a consumer.',
-  steps: ['Publish an accepted fact.', 'A consumer handles the event.'],
-  Graphic: MessageDeliveryGraphic,
-};
+const delivery = {
+  id: 'event-delivery',
+  title: 'Event delivery',
+  description: 'A publisher sends an OrderPlaced event to a consumer.',
+  steps: ['The publisher emits OrderPlaced.', 'The consumer receives the event.'],
+  height: 310,
+  Graphic: Delivery
+} satisfies Story;
+
+export default function DeliveryFigure() {
+  return <StoryFigure story={delivery} />;
+}
 ```
 
-Import and add `messageDelivery` to the `stories` registry. If placed in a separate file, use a type-only import of `Story` to avoid runtime circular references. Adapt the gallery tests' expected count. Use semantic theme tokens and fixed positive seeds; avoid embedding magic colours. Use SVG `viewBox` coordinates (default 960×520), with graph-paper margins. Keep labels short and add multiline text explicitly. Mobile displays wide technical diagrams with local horizontal scrolling instead of shrinking text to illegibility. Design a dedicated narrower composition if no scrolling is acceptable.
+`Notebook` supplies the viewBox, paper grid, theme, accessible name and description. `SketchShape`, `Marker`, `Label`, `Lines`, and `Arrow` compose the plate. `BarPlot` can place a zero-based chart inside a larger authored figure. Use `usePlayback` for controlled playback and `stageAtProgress` to map scrolling to stages. Both structured and custom figures support static rendering. The [worked studies](examples/stories.tsx) show complete compositions.
 
-## AI agent workflow
+Use Caveat for handwriting and Newsreader for prose. `themes` provides Warm paper, Night ink and Blueprint. Customize by spreading a built-in theme and overriding the semantic values in the `Theme` type. Shared `typography`, `typographySizes`, and `drawing` tokens cover font families, text sizes, geometry, grid, strokes and hatching. Keep a plain-text transcript or data table near figures whose evidence needs more detail than the SVG description.
 
-The included skill is native Markdown; no third-party skill installation or shell scripts are needed to activate it. Copy `.agents/skills/technical-infographics` into a repository using this library, or reference it explicitly from your agent's instructions. Review the generated content and run build/test/export. The skill is inspired by the editorial workflow discussed in the conversation, not a fork of Diagram Design.
+## Install the library independently
 
-## Validation and limitations
+Run `npm pack` in this repository. Install the resulting `.tgz` in a separately managed React 19 application. The packed module includes ESM and TypeScript declarations. The project keeps registry publishing disabled.
 
-- Source authored in an environment where the npm registry could not be resolved (EAI_AGAIN). All eight TypeScript/TSX source/config/test files passed TypeScript transpilation syntax checks; the export script passed `node --check`. Dependency installation, TypeScript semantic checks, Vite build, actual Motion animation and Playwright browser tests have **not** been executed here. No fabricated lockfile or prebuilt dist is included. Run `npm install` and commit the produced lockfile after validation; subsequent CI can use `npm ci`.
-- Browser tests cover the gallery, manual and automated playback, scrolling, theme persistence, mobile overflow, reduced motion and download content. They are provided but not yet passed. Screenshot exports enable visual review; there is no approved visual regression baseline.
-- Individual SVG/HTML/PNG exports represent the complete static figure, even if the viewer is midway through an animation. The interactive gallery is the animated HTML deliverable.
-- Layout is intentionally authored per figure, not generated by ELK; an agent chooses the composition. There is no automatic conversion from arbitrary Mermaid or Markdown. The skill guides agents to perform that conversion with source review.
-- Example content is illustrative, not regulatory or safety evidence. The chart values are fictional; no claim is made about real encoding performance.
-- Inspired by the visual style of [Microsoft Research Freehand](https://microsoft.github.io/FreeHand/). No original Freehand illustrations or source code copied. Libraries retain their own licenses.
+| Entry point | Use |
+| --- | --- |
+| `@fieldnotes/infographics` | React components, themes, and playback |
+| `@fieldnotes/infographics/core` | JSON validation and data contracts, including Node use |
+| `@fieldnotes/infographics/export` | Browser-only SVG serialization and export downloads |
+| `@fieldnotes/infographics/fonts.css` | Bundled Latin Caveat and Newsreader font faces |
+
+For an export, render a separate complete `StoryFigure` or `SpecFigure` with `staticMode` and pass its trusted SVG element to `createGraphicBlob(svg, title, format)` or `exportGraphic(svg, id, title, format)`. The exporter accepts Fieldnotes-generated SVG from your own React tree. Pass untrusted content through `parseFigure` as data.
+
+- **SVG** keeps selectable text, editable geometry, embedded Latin fonts and an accessible name and description.
+- **PNG** rasterizes the SVG at twice its logical size using the browser.
+- **HTML** puts one complete static figure in a standalone document. The interactive gallery is the HTML build that includes playback and scroll stories.
+
+A standalone SVG editor may use its local fonts. Install the fonts or supply appropriate glyph coverage for other scripts. Review output at the intended size. For wider technical plates, give the interactive SVG a labeled, keyboard-focusable horizontal scroll region.
+
+## Maintain the framework
+
+```text
+packages/infographics/   Semantic input, layout, React rendering, themes, playback, export
+examples/               Authored gallery studies and source data
+apps/gallery/           Demonstration gallery and authoring quickstart
+tests/                  Vitest and offline Playwright coverage
+scripts/export.mjs      Batch figure exports and reference screenshots
+.agents/skills/         Technical-infographics authoring workflow
+```
+
+One npm package keeps the components and token contracts in sync. The gallery imports the same library sources used by the package build. Manual compositions remain suitable for specialized diagrams; the structured renderer covers linear processes and zero-based bars. Layout engines and icon libraries can be integrated by a consumer when a composition needs them. Use `npm run verify` after updating the lockfile. CI runs the same checks and builds downloadable artifacts.
+
+## Visual and dependency references
+
+The original artwork uses graph paper, restrained annotation, and a stepped narrative influenced by [Microsoft Research Freehand](https://microsoft.github.io/FreeHand/). The [Diagram Design](https://github.com/cathrynlavery/diagram-design) project informed the emphasis on choosing a composition and delivering standalone SVG. Its code and assets are absent from this package.
+
+Diagram Design declares an MIT project license and records separate terms for its bundled icons. Its written privacy policy describes Google Fonts requests and opt-in site fetching, and its CI uses Playwright/Pillow and an agent CLI. Fieldnotes authors its artwork in React/SVG and embeds its own font assets. [Third-party licenses](https://github.com/cathrynlavery/diagram-design/blob/main/THIRD_PARTY_LICENSES.md) · [Security policy](https://github.com/cathrynlavery/diagram-design/blob/main/SECURITY.md) · [Privacy policy](https://github.com/cathrynlavery/diagram-design/blob/main/PRIVACY.md) · [Node CI dependencies](https://github.com/cathrynlavery/diagram-design/blob/main/.github/ci/node/package.json) · [Python CI dependencies](https://github.com/cathrynlavery/diagram-design/blob/main/.github/ci/python/pyproject.toml)
+
+The library and gallery builds include third-party notices. Figure SVG and HTML exports include the bundled font license terms in their SVG metadata.
