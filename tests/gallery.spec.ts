@@ -12,7 +12,7 @@ const nextDownload = async (page: Page, format: string): Promise<Download> => {
   return next;
 };
 
-test('offline gallery, five studies, keyboard navigation and a persisted theme', async ({ page }) => {
+test('offline gallery, six studies, keyboard navigation and a persisted theme', async ({ page }) => {
   const errors: string[] = [];
   const network: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -23,13 +23,14 @@ test('offline gallery, five studies, keyboard navigation and a persisted theme',
   await page.goto(galleryUrl);
   await expect(page.getByRole('heading', { name: /Fieldnotes for complex ideas/ })).toBeVisible();
   const index = page.getByRole('navigation', { name: 'Field study index' });
-  await expect(index.getByRole('button')).toHaveCount(5);
+  await expect(index.getByRole('button')).toHaveCount(6);
   for (const button of await index.getByRole('button').all()) {
     await button.focus();
     await button.press('Enter');
     await expect(button).toHaveAttribute('aria-pressed', 'true');
     await expect(study(page)).toHaveAttribute('data-story', (await button.getAttribute('data-study-id'))!);
   }
+  await index.locator('[data-study-id="encoding-chart"]').click();
   await study(page).getByText('Read the figure').click();
   await expect(study(page).getByText('JSON is the baseline', { exact: false })).toBeVisible();
   await page.getByLabel('Theme', { exact: true }).selectOption('night');
@@ -125,4 +126,26 @@ test('static downloads are complete during playback and remain readable offline'
   await document.setContent(html);
   await expect(document).toHaveTitle('Event sourcing');
   await expect(document.getByRole('img', { name: 'Event sourcing' })).toBeVisible();
+});
+
+test('illustrated comparison reveals the status path and exports both flows at any step', async ({ page }) => {
+  await page.goto(galleryUrl);
+  await page.locator('[data-study-id="request-delivery"]').click();
+  const plate = study(page).locator('.figure-frame');
+  const statusPath = plate.getByText('GET status', { exact: true });
+
+  await study(page).getByRole('button', { name: 'Step 2', exact: true }).click();
+  await expect(study(page).locator('.step-caption')).toContainText('202 Accepted');
+  expect(await statusPath.evaluate(element => Boolean(element.closest('[aria-hidden="true"]')))).toBe(true);
+
+  const download = await nextDownload(page, 'SVG');
+  expect(download.suggestedFilename()).toBe('request-delivery.svg');
+  const svg = await readFile(await download.path(), 'utf8');
+  expect(svg).toContain('200 OK + PDF');
+  expect(svg).toContain('202 Accepted');
+  expect(svg).toContain('GET status');
+
+  await study(page).getByRole('button', { name: 'Step 4', exact: true }).click();
+  await expect(study(page).locator('.step-caption')).toContainText('checks the status URL');
+  expect(await statusPath.evaluate(element => Boolean(element.closest('[aria-hidden="true"]')))).toBe(false);
 });

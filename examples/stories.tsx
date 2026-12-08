@@ -3,6 +3,7 @@ import { BarPlot, type Story } from '../packages/infographics/figures';
 import {
   Arrow, Footer, Heading, Label, Lines, Marker, Note, Panel, Reveal, SketchShape, useSketch
 } from '../packages/infographics/primitives';
+import { requestDelivery } from './request-delivery';
 
 function EventSourcing() {
   const { theme } = useSketch();
@@ -226,5 +227,6 @@ export const stories = [
       'This hypothetical TLV payload is 41 relative units.'
     ],
     Graphic: ChartStory
-  }
+  },
+  requestDelivery
 ] satisfies readonly (Story & { kind: string })[];
