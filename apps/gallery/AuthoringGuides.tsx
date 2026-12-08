@@ -3,11 +3,13 @@ const guides = [
   { id: 'guide-icons', title: 'Use an icon pack' },
   { id: 'guide-motion', title: 'Animate a story' },
   { id: 'guide-export', title: 'Export a figure' },
+  { id: 'guide-slidev', title: 'Present with Slidev' },
   { id: 'guide-agent-prompts', title: 'Agent skill prompts' }
 ];
 
 const sampleSource = 'https://github.com/Tjeerd-menno/fieldnotes-technical-infographics/blob/main/examples';
 const pluginGuide = 'https://github.com/Tjeerd-menno/fieldnotes-technical-infographics/blob/main/plugins/fieldnotes/README.md';
+const slidevDeck = 'https://tjeerd-menno.github.io/fieldnotes-technical-infographics/slides/';
 
 const agentPrompts = [
   {
@@ -25,6 +27,10 @@ const agentPrompts = [
   {
     title: 'Review and refine an existing figure',
     request: 'Review src/figures/snapshot-recovery.tsx against docs/recovery.md. Improve labels and spacing using the project’s theme, and check that the text alternative explains each outcome. Exercise the figure at mobile width and export SVG and PNG. Report which checks you ran and what changed.'
+  },
+  {
+    title: 'Create a Slidev presentation',
+    request: 'Turn docs/architecture.md into a short Slidev talk for new engineers. Use the Fieldnotes Slidev starter and illustrate the most important request path with labeled icons. Reveal each hop on a presenter click, add speaker notes with source references, and verify that the final PDF includes the complete route.'
   }
 ];
 
@@ -143,6 +149,17 @@ export function downloadFigure(svg: SVGSVGElement) {
   return exportGraphic(svg, 'log-a-reading', 'Log a reading', 'svg');
 }`}</Code>
             <p>Open the exported file offline and check labels, reading order, and any icon credits. In the Fieldnotes checkout, <code>npm run verify</code> runs the build, interaction tests, and batch exports.</p>
+          </article>
+
+          <article id="guide-slidev" aria-labelledby="guide-slidev-title">
+            <h3 id="guide-slidev-title">Present with Slidev</h3>
+            <p><a href={slidevDeck}>Open the annotated example deck</a> · <a href={`${slidevDeck}fieldnotes-async-requests.pdf`}>Download the PDF handout</a> · <a href={`${sampleSource}/slidev`}>Get the starter and instructions</a></p>
+            <ol>
+              <li>Write the talk and speaker notes in <code>slides.md</code>. Compose the technical plate in a Fieldnotes React component.</li>
+              <li>Embed it with <code>ReactFigure.vue</code>. Pass <code>$clicks</code> as the stage and set the slide’s <code>clicks</code> count to the final stage index.</li>
+              <li>Advance and rewind in presenter view, then run <code>npm run export</code> for a PDF of the complete slides. Add <code>-- --with-clicks</code> to include each intermediate state.</li>
+            </ol>
+            <p>For a static slide you can also use an exported SVG as a Markdown image with descriptive alt text.</p>
           </article>
 
           <article id="guide-agent-prompts" aria-labelledby="guide-agent-prompts-title">

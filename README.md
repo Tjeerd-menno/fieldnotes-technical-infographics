@@ -8,6 +8,8 @@ Fieldnotes is a React and SVG framework for explaining technical systems through
 
 [Browse sample agent prompts](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/#guide-agent-prompts) for the `technical-infographics` skill.
 
+[Present the live Slidev deck](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/slides/) or [use the starter](examples/slidev/) to turn Fieldnotes illustrations into click-driven slides with speaker notes and export them to PDF or PowerPoint.
+
 ## Install the agent plugin
 
 Install **Fieldnotes** in Claude Code, Codex, or GitHub Copilot from this repository's marketplace. The shared `technical-infographics` skill guides the agent from source material through layout, animation, and export. The [plugin installation guide](plugins/fieldnotes/README.md) includes commands, desktop options, and a sample prompt. [GitHub Actions](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics/actions) publishes the plugin ZIP and the companion React library tarball.

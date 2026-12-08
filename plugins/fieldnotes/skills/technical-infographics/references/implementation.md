@@ -40,3 +40,7 @@ Add an optional `icon` reference such as `streamline-ultimate-color:database-1` 
 ## Export and verify
 
 Export the complete `staticMode` figure with `createGraphicBlob` from `@fieldnotes/infographics/export`, passing the SVG from your own React tree. Use an SVG for editable artwork, HTML for a standalone reading copy, or PNG for raster output. In Fieldnotes, `npm run verify` builds, tests, and batch-exports the gallery. In a consuming app, exercise the actual route that embeds the figure. Inspect text alternatives, diagram boundaries, captions, and the requested output formats.
+
+## Present with Slidev
+
+Use the [Slidev starter](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics/tree/main/examples/slidev). Give each slide one audience takeaway and keep evidence and speaking cues in speaker notes. Embed the React figure with `ReactFigure.vue` and pass Slidev’s `$clicks` as its stage. Set the slide’s `clicks` to the last stage index and leave the stage unset for a complete static view. For an existing deck that only needs a static figure, use the exported SVG as a Markdown image with descriptive alt text. Exercise forward and backward click navigation, reduced-motion rendering, and the final PDF so the complete diagram survives export.

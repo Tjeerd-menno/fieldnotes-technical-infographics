@@ -18,9 +18,22 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            examples/slidev/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run verify
+      - name: Build and export the Slidev example
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          cd examples/slidev
+          npm ci
+          npm run check
+          npm run build -- --base "/${GITHUB_REPOSITORY#*/}/slides/" --out ../../dist/slides
+          npm run export -- --output ../../dist/slides/fieldnotes-async-requests.pdf
+      - run: npx playwright test --config playwright.slidev.config.ts
       - name: Package the plugin and library
         run: |
           mkdir -p artifacts
@@ -38,7 +51,7 @@ jobs:
           name: fieldnotes-plugin-and-library
           path: artifacts/
           if-no-files-found: error
-      - name: Upload the verified gallery for GitHub Pages
+      - name: Upload the verified gallery and slides for GitHub Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5.0.0
         with:
@@ -58,6 +71,6 @@ jobs:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
-      - name: Deploy the gallery
+      - name: Deploy the gallery and slides
         id: pages
         uses: actions/deploy-pages@v5.0.1
