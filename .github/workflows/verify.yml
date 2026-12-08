@@ -21,11 +21,20 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run verify
-      - run: npm pack --dry-run --ignore-scripts
+      - name: Package the plugin and library
+        run: |
+          mkdir -p artifacts
+          npm pack --ignore-scripts --pack-destination artifacts
+          git archive --format=zip --prefix=fieldnotes/ --output=artifacts/fieldnotes-plugin.zip HEAD:plugins/fieldnotes
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: fieldnotes-gallery-and-exports
           path: |
             dist/
             exports/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: fieldnotes-plugin-and-library
+          path: artifacts/
           if-no-files-found: error

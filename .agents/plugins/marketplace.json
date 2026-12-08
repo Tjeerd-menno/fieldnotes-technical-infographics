@@ -1,0 +1,20 @@
+{
+  "name": "fieldnotes-plugins",
+  "interface": {
+    "displayName": "Fieldnotes"
+  },
+  "plugins": [
+    {
+      "name": "fieldnotes",
+      "source": {
+        "source": "local",
+        "path": "./plugins/fieldnotes"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
