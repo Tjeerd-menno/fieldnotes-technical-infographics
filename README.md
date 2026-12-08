@@ -154,6 +154,18 @@ plugins/fieldnotes/     Shared authoring skill and host manifests
 
 One npm package keeps the components and token contracts in sync. The gallery imports the same library sources used by the package build. Manual compositions remain suitable for specialized diagrams. The structured renderer covers linear processes and zero-based bars. Use `npm run verify` after updating the lockfile. CI runs the same checks and builds downloadable artifacts.
 
+### Verify a release on Windows MXC
+
+Upload the plugin ZIP, React library tarball, and Slidev starter ZIP to the GitHub draft release. On a compatible Windows 11 host, sign in with `gh auth login` and `codex login` and use PowerShell 7, a current Codex CLI, and Node.js 24 LTS. Run from this checkout, substituting the candidate tag.
+
+```powershell
+pwsh -NoProfile -File ./scripts/verify-release-windows.ps1 -ReleaseTag v0.4.0
+```
+
+The script downloads the three release assets, prints their SHA-256 hashes, and exposes the packaged skill in a fresh project. Codex uses MXC with `workspace-write` to author, type-check, build, and export a new deck. It also runs the Chromium smoke check against the built site, which checks three slides, click reveals, rewind, reduced motion, and the PDF. The script rechecks the generated deck independently and keeps the Codex transcript and deck in the printed temporary directory.
+
+Wait for `PASS` before publishing those assets. Run the check again if any asset changes. Run it on a Windows 11 host with MXC available under the device's policy. [Windows MXC guide](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/#guide-windows-mxc) · [Codex Windows compatibility](https://learn.chatgpt.com/docs/windows/windows-sandbox#mxc-compatibility)
+
 ## Visual and dependency references
 
 The original artwork uses graph paper, restrained annotation, and a stepped narrative influenced by [Microsoft Research Freehand](https://microsoft.github.io/FreeHand/). The [Diagram Design](https://github.com/cathrynlavery/diagram-design) project informed the emphasis on choosing a composition and delivering standalone SVG. Its code and assets are absent from this package.
