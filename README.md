@@ -1,8 +1,10 @@
 # Fieldnotes
 
-Fieldnotes is a React and SVG framework for explaining technical systems through illustrated, annotated figures. It includes a scientific-notebook design system, seven worked studies, staged playback, and offline exports.
+Fieldnotes is a React and SVG framework for explaining technical systems through illustrated, annotated figures. It includes a scientific-notebook design system, nine worked studies, staged playback, and offline exports.
 
 [Open the live gallery](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/) to explore the studies, switch themes, and export a figure.
+
+[Read the online authoring guides](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/#author) for a quickstart and how-tos on icons, animation, and export.
 
 ## Install the agent plugin
 

@@ -12,7 +12,7 @@ const nextDownload = async (page: Page, format: string): Promise<Download> => {
   return next;
 };
 
-test('offline gallery, seven studies, keyboard navigation and a persisted theme', async ({ page }) => {
+test('offline gallery, nine studies, keyboard navigation and a persisted theme', async ({ page }) => {
   const errors: string[] = [];
   const network: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -23,7 +23,7 @@ test('offline gallery, seven studies, keyboard navigation and a persisted theme'
   await page.goto(galleryUrl);
   await expect(page.getByRole('heading', { name: /Fieldnotes for complex ideas/ })).toBeVisible();
   const index = page.getByRole('navigation', { name: 'Field study index' });
-  await expect(index.getByRole('button')).toHaveCount(7);
+  await expect(index.getByRole('button')).toHaveCount(9);
   for (const button of await index.getByRole('button').all()) {
     await button.focus();
     await button.press('Enter');
@@ -182,4 +182,57 @@ test('illustrated process renders mixed icon packs and exports all stages offlin
 
   await card.getByRole('button', { name: 'Show all' }).click();
   expect(await bell.evaluate(element => element.parentElement?.getAttribute('aria-hidden'))).not.toBe('true');
+});
+
+test('new icon studies animate information and export complete static figures', async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(galleryUrl);
+  await page.locator('[data-study-id="cache-aside"]').click();
+  const card = study(page);
+  const frame = card.locator('.figure-frame');
+  await card.getByRole('button', { name: 'Step 3', exact: true }).click();
+  await expect(card.locator('.step-caption')).toContainText('asks the data store');
+  await expect(frame.locator('[data-diagram-icon="memory:slots"]')).toBeVisible();
+  await expect(frame.locator('[data-route-packet]')).toHaveCSS('cx', '802px');
+
+  const cacheSvg = await readFile(await (await nextDownload(page, 'SVG')).path(), 'utf8');
+  expect(cacheSvg).toContain('Fill cache for the next read');
+  expect(cacheSvg).toContain('data-diagram-icon="memory:slots"');
+  expect(cacheSvg).not.toContain('data-route-packet');
+
+  await page.locator('[data-study-id="snapshot-recovery"]').click();
+  await card.getByRole('button', { name: 'Step 2', exact: true }).click();
+  const window = frame.locator('[data-snapshot-window]');
+  await expect(window).toHaveCSS('width', '0px');
+  await card.getByRole('button', { name: 'Step 3', exact: true }).click();
+  await expect(window).toHaveCSS('width', '476px');
+  await expect(frame.getByText('Batch A restored', { exact: true }).locator('..')).toHaveAttribute('aria-hidden', 'true');
+
+  const recoverySvg = await readFile(await (await nextDownload(page, 'SVG')).path(), 'utf8');
+  expect(recoverySvg).toContain('Batch A restored');
+  expect(recoverySvg).toContain('Batch B beyond the snapshot');
+  expect(recoverySvg).not.toContain('data-snapshot-window');
+});
+
+test('authoring guides open directly and link to a reduced-motion study offline', async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${galleryUrl}#guide-icons`);
+  await expect(page.getByRole('heading', { name: 'Use an icon pack' })).toBeInViewport();
+  const index = page.getByRole('navigation', { name: 'Authoring guide contents' });
+  await expect(index.getByRole('link')).toHaveCount(4);
+  await index.getByRole('link', { name: 'Animate a story' }).click();
+  await expect(page).toHaveURL(/#guide-motion$/);
+  await expect(page.getByRole('region', { name: 'Play, pause, and step through a story' })).toContainText('usePlayback');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  await page.getByRole('link', { name: 'Try the Snapshot recovery timeline' }).click();
+  await expect(page).toHaveURL(/#gallery$/);
+  const card = study(page);
+  await expect(card).toHaveAttribute('data-story', 'snapshot-recovery');
+  await expect(card.getByRole('button', { name: 'Play story' })).toBeDisabled();
+  await expect(card.locator('[data-snapshot-window]')).toHaveCount(0);
+  await card.getByRole('button', { name: 'Step 2', exact: true }).click();
+  await expect(card.locator('.step-caption')).toContainText('09:15 snapshot');
 });
