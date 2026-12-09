@@ -34,6 +34,9 @@ jobs:
           npm run build -- --base "/${GITHUB_REPOSITORY#*/}/slides/" --out ../../dist/slides
           npm run export -- --output ../../dist/slides/fieldnotes-async-requests.pdf
       - run: npx playwright test --config playwright.slidev.config.ts
+      - run: npm run test:probe
+      - run: npm run test:cli
+      - run: npm run test:review
       - name: Package the plugin and library
         run: |
           mkdir -p artifacts

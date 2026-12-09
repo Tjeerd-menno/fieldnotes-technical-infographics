@@ -8,7 +8,7 @@ export type FigureContent = {
 /** A local SVG reference in the form `pack:name`. */
 export type IconReference = `${string}:${string}`;
 
-export type ProcessStep = { label: string; caption: string; icon?: IconReference };
+export type ProcessStep = { id?: string; label: string; caption: string; icon?: IconReference };
 export type BarDatum = { label: string; value: number };
 
 export type ProcessSpec = FigureContent & {
@@ -59,6 +59,7 @@ export function parseFigure(value: unknown): FigureSpec {
   };
 
   if (input.kind === 'process') {
+    const stepIds = new Set<string>();
     const steps = items(input.steps, 'steps').map((item, index) => {
       const path = `steps[${index}]`;
       const step = record(item, path);
@@ -66,6 +67,12 @@ export function parseFigure(value: unknown): FigureSpec {
         label: text(step.label, `${path}.label`),
         caption: text(step.caption, `${path}.caption`)
       };
+      if (step.id !== undefined) {
+        const id = text(step.id, `${path}.id`);
+        if (stepIds.has(id)) throw new TypeError(`${path}.id must be unique within the process`);
+        stepIds.add(id);
+        content.id = id;
+      }
       if (step.icon !== undefined) {
         const icon = text(step.icon, `${path}.icon`);
         if (!/^[a-z0-9][a-z0-9_-]*:[a-z0-9][a-z0-9_-]*$/.test(icon)) {

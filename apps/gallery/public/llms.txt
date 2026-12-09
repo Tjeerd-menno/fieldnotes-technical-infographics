@@ -10,6 +10,8 @@ Install the Fieldnotes plugin using the installation guide, then ask your coding
 
 ## Documentation
 
+For process JSON in a documentation repository, the packaged Fieldnotes CLI can validate input and render the Markdown figure and click-through slide. See [CLI installation and usage](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#use-one-process-in-a-manual-and-a-slide).
+
 - [Gallery overview](index.md): Browse field-study topics, authoring entry points, and available exports.
 - [Plugin installation](https://raw.githubusercontent.com/Tjeerd-menno/fieldnotes-technical-infographics/main/plugins/fieldnotes/README.md): Install in Codex, Claude Code, or GitHub Copilot and see a sample prompt.
 - [Authoring guide](https://raw.githubusercontent.com/Tjeerd-menno/fieldnotes-technical-infographics/main/README.md): Find the figure APIs, worked examples, and build and export commands.

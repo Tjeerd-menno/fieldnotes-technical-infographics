@@ -85,6 +85,62 @@ export default function Report() {
 
 A `process` definition uses the same `id`, `title`, and `description`. Supply `steps` as objects with a `label` and a `caption`. See the [temperature-probe example](examples/read-temperature.json). For both definitions, passing `stage={0}` shows the first item, and `staticMode` renders all items.
 
+### Use one process in a manual and a slide
+
+The `fieldnotes` CLI validates process JSON and renders a Markdown page, an editable SVG with embedded fonts, and a one-slide Slidev deck. All three files are generated locally in Node. Slidev is needed to present or build the deck.
+
+Run `npm ci` and `npm pack` in this checkout to build the CLI tarball. From the documentation repository, install that tarball and run the local binary against your source file. Rendering uses matching React 19 and React DOM versions. The install command includes the pair for a fresh project.
+
+```sh
+npm install --save-dev /path/to/fieldnotes-infographics-0.4.1.tgz react@19.3.1 react-dom@19.3.1
+npm exec -- fieldnotes validate processes/release.json --json
+npm exec -- fieldnotes render processes/release.json --out docs/figures/release --json
+```
+
+`--out` is relative to the calling directory and defaults to the process ID. The render result lists the absolute paths of `README.md`, `figure.svg`, and `slides.md` under `files`. Link the generated README from your manual and keep the SVG next to both Markdown files. Open `slides.md` in Slidev to present the steps. Rerunning the command updates outputs marked for the same process ID. Choose a separate directory for each process.
+
+With `--json`, agents receive one object on stdout. Success returns `ok: true`, the ID, and the step count. Errors return `ok: false`, a diagnostic such as `steps[1].caption must be a non-empty string`, and a nonzero exit status. Validation reads the source without creating files.
+
+#### Review changes between two process files
+
+```sh
+npm exec -- fieldnotes diff before.json after.json
+npm exec -- fieldnotes diff before.json after.json --json
+```
+
+The default Markdown summary lists changed steps for a review. JSON returns `changed` and four arrays: `added`, `removed`, `reordered`, and `edited`. Added and removed entries include the full step and its one-based position. Edits include the old and new values of each changed field. A step can appear in both `reordered` and `edited`. The comparison covers steps only. Both changed and unchanged comparisons exit zero. Invalid inputs exit nonzero and identify the file.
+
+Give a step an optional stable string `id`, unique within its process, to track it through simultaneous renames, rewrites, and moves. For existing files, Fieldnotes matches identical content first, then an unambiguous label, then an unambiguous caption. Identical anonymous copies match in occurrence order. Unresolved pairs appear as removals and additions. A reorder means a step changed rank among the steps present in both versions, so insertions and deletions alone produce no reorder entries.
+
+#### Review process changes in a pull request
+
+Open the **Fieldnotes process review** workflow from the PR checks. Its run summary shows a short Markdown diff per changed process. Follow **Download the before-and-after figure previews** and open the HTML file to compare the complete figures side by side, including offline. Each comparison also includes the full Markdown diff.
+
+The check reads Git blobs at the PR merge base and head. It discovers changed JSON files with `"kind": "process"` on either side, handles Git-detected renames, and shows the available figure for an addition or deletion. Use the `.process.json` suffix to identify a new process even when its JSON is malformed. Invalid proposed processes fail the check and include the available preview and diagnostic. Unrelated JSON files are skipped. The workflow uses read-only repository permissions for same-repository and fork PRs.
+
+For another documentation repository, copy [the PR workflow](.github/workflows/process-review.yml) and replace its final `uses: ./` with `uses: Tjeerd-menno/fieldnotes-technical-infographics@<commit-sha>`, using a commit that includes [the review action](action.yml). Keep the full-history checkout. The action builds its own renderer and reads the documentation repository as data.
+
+To reproduce a review locally, build the library and pass two fetched Git refs and a new output directory under an existing parent.
+
+```sh
+npm run build:library
+npm run review:processes -- origin/main HEAD fieldnotes-review
+```
+
+#### Try the temperature probe
+
+Edit [the probe JSON](examples/read-temperature.json) and run the following from the repository root after the local setup above.
+
+```sh
+npm run example:probe
+npm ci --prefix examples/slidev
+npm --prefix examples/slidev run dev -- temperature-probe/slides.md
+```
+
+The [Markdown manual](examples/slidev/temperature-probe/README.md) shows the whole figure and an ordered transcript. The [Slidev slide](examples/slidev/temperature-probe/slides.md) opens on the first step. Advance or rewind with the arrow keys. Both use the same SVG with embedded fonts. To reuse the manual in another documentation repository, copy `README.md` and `figure.svg` together. To present it in another Slidev project, copy `slides.md` and `figure.svg` together.
+
+After editing a caption, rerun `npm run example:probe` and review `git diff -- examples/read-temperature.json examples/slidev/temperature-probe/README.md`. Each step occupies one line. Run `npm run test:probe` to regenerate the checked-in outputs, change a caption in a temporary project, and exercise the revised built slide in Chromium. The test compares the checked-in copies and leaves them intact.
+
 ### Compose a custom illustration
 
 Use SVG and deterministic sketch primitives for architecture, comparisons, timelines and other authored compositions. Keep the semantic information in a `Story` and the visual composition in a React component.
