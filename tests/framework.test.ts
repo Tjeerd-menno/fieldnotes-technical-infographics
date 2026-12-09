@@ -160,6 +160,12 @@ describe('custom themes', () => {
     expect(draw({ background: 'dots', gridSize: 20 })).toMatch(/<pattern[^>]+width="20"[^>]*><circle/);
     expect(draw({ background: 'ruled', gridSize: 30 })).toContain('<path d="M0 29.5H30"');
     expect(draw({ background: 'plain' })).not.toContain('<pattern');
+    expect(draw({})).toContain(`fill="${themes.paper.highlight}"`);
+    expect(draw({ marker: 'none' })).not.toContain(themes.paper.highlight);
+    expect(draw({ marker: 'underline' })).toContain(`stroke="${themes.paper.highlight}"`);
+    expect(() => parseTheme({ marker: 'strike' })).toThrow(/marker must be one of highlight, underline, none/);
+    expect(checkThemeContrast(parseTheme({ marker: 'underline', highlight: '#ffffff', paper: '#ffffff' }))
+      .some(check => check.background === 'highlight')).toBe(false);
     expect(draw({ headingScale: 0.5 })).toContain('font-size="15"');
     expect(draw({ bodyScale: 0.5 })).not.toBe(draw({}));
     expect(draw({ strokeWidth: 3.3 })).toContain('stroke-width="3.3"');

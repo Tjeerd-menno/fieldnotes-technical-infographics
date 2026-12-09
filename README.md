@@ -218,6 +218,7 @@ A custom theme starts from a built-in theme and overrides its colors, fonts, pap
 | `red`, `blue`, `green` | Accents for annotations, routes, and data series |
 | `highlight`, `wash`, `blueWash`, `redWash`, `greenWash` | The heading marker and tinted fills behind text |
 | `heading`, `body`, `ui`, `mono` | Font stacks for handwriting, prose, controls, and metadata |
+| `marker` | Heading emphasis: `highlight` (the default highlighter stroke behind the text), `underline` (a thin line in the `highlight` color), or `none` |
 | `background`, `gridSize` | Paper pattern (`grid`, `dots`, `ruled`, or `plain`) and its spacing, 8 to 64 |
 | `strokeWidth`, `roughness`, `hatchGap` | Line weight (0.5 to 4), pencil wobble (0 for ruler-straight lines, up to 3), and hatch spacing (3 to 24) |
 | `cornerRadius` | Rounded corners on sketched rectangles such as cards, 0 to 32 |
@@ -229,7 +230,7 @@ Line style applies to every sketched mark. A shape drawn with its own `strokeWid
 
 Icons follow the theme through `currentColor`. The bundled `lucide` outline icons and any custom pack drawn that way take the theme's `ink`, a process step's `tone`, or the `color` you pass. The bundled Streamline icons are full-color artwork and keep their own colors, so pair a sans-serif theme like Circuit with Lucide. Icon packs are React components, so you register them with `iconPacks` in code rather than in theme JSON.
 
-Check a theme before you use it. `fieldnotes theme` validates the file and measures every text color against the backgrounds Fieldnotes draws it on. It exits nonzero when a pair falls below the WCAG AA ratio of 4.5:1.
+Check a theme before you use it. `fieldnotes theme` validates the file and measures every text color against the backgrounds Fieldnotes draws it on, including `highlight` when the marker sits behind text. It exits nonzero when a pair falls below the WCAG AA ratio of 4.5:1.
 
 ```sh
 npm exec -- fieldnotes theme brand.json

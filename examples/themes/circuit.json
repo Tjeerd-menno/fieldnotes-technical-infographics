@@ -22,5 +22,6 @@
   "strokeWidth": 1.5,
   "cornerRadius": 12,
   "headingScale": 0.74,
-  "bodyScale": 0.9
+  "bodyScale": 0.9,
+  "marker": "none"
 }

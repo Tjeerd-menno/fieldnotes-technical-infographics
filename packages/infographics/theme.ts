@@ -1,5 +1,6 @@
 export type ThemeName = 'paper' | 'night' | 'blueprint';
 export type ThemeBackground = 'grid' | 'dots' | 'ruled' | 'plain';
+export type ThemeMarker = 'highlight' | 'underline' | 'none';
 export type Theme = {
   paper: string;
   surface: string;
@@ -19,6 +20,8 @@ export type Theme = {
   body: string;
   ui: string;
   mono: string;
+  /** How `Marker` emphasizes headings: a highlighter stroke behind the text, a thin underline, or nothing. */
+  marker?: ThemeMarker;
   /** Paper pattern drawn under every figure. Defaults to `grid`. */
   background?: ThemeBackground;
   /** Pattern spacing in notebook units. Defaults to `drawing.gridSize`. */
@@ -97,6 +100,7 @@ export const themeStyleTokens = {
   headingScale: [0.5, 1.5], bodyScale: [0.5, 1.5]
 } as const satisfies Partial<Record<keyof Theme, readonly [number, number]>>;
 export const themeBackgrounds = ['grid', 'dots', 'ruled', 'plain'] as const satisfies readonly ThemeBackground[];
+export const themeMarkers = ['highlight', 'underline', 'none'] as const satisfies readonly ThemeMarker[];
 
 export type ThemeColorToken = typeof themeColorTokens[number];
 export type ThemeFontToken = typeof themeFontTokens[number];
@@ -141,6 +145,11 @@ export function parseTheme(value: unknown): Readonly<Theme> {
         throw new TypeError(`background must be one of ${themeBackgrounds.join(', ')}`);
       }
       theme.background = token as ThemeBackground;
+    } else if (key === 'marker') {
+      if (!(themeMarkers as readonly unknown[]).includes(token)) {
+        throw new TypeError(`marker must be one of ${themeMarkers.join(', ')}`);
+      }
+      theme.marker = token as ThemeMarker;
     } else if (Object.hasOwn(themeStyleTokens, key)) {
       const [min, max] = themeStyleTokens[key as keyof typeof themeStyleTokens];
       if (typeof token !== 'number' || !Number.isFinite(token) || token < min || token > max) {
@@ -149,7 +158,7 @@ export function parseTheme(value: unknown): Readonly<Theme> {
       theme[key as keyof typeof themeStyleTokens] = token;
     } else {
       throw new TypeError(`Unknown theme token "${key}". Use extends, ${[
-        ...themeColorTokens, ...themeFontTokens, 'background', ...Object.keys(themeStyleTokens)
+        ...themeColorTokens, ...themeFontTokens, 'marker', 'background', ...Object.keys(themeStyleTokens)
       ].join(', ')}`);
     }
   }
@@ -183,10 +192,11 @@ const textBackgrounds = ['paper', 'surface', 'wash', 'blueWash', 'redWash', 'gre
  * Check every color pair that Fieldnotes draws text with against WCAG AA (4.5:1).
  * Text tokens sit on paper, cards and washes; headings sit on the highlight marker.
  */
-export function checkThemeContrast(theme: Pick<Theme, ThemeColorToken>): ThemeContrastCheck[] {
+export function checkThemeContrast(theme: Pick<Theme, ThemeColorToken | 'marker'>): ThemeContrastCheck[] {
   const pairs: [ThemeColorToken, ThemeColorToken][] = [
     ...textTokens.flatMap(fg => textBackgrounds.map(bg => [fg, bg] as [ThemeColorToken, ThemeColorToken])),
-    ['ink', 'highlight']
+    // Only the highlighter marker puts text on the highlight color.
+    ...(theme.marker === undefined || theme.marker === 'highlight' ? [['ink', 'highlight'] as [ThemeColorToken, ThemeColorToken]] : [])
   ];
   return pairs.map(([foreground, background]) => {
     const ratio = contrastRatio(theme[foreground], theme[background]);

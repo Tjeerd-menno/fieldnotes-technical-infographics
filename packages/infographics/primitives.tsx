@@ -177,6 +177,11 @@ export function Lines({ lines, size = 21, leading = 1.25, ...label }: LinesProps
 export function Marker({ x, y, width, seed = 12 }: { x: number; y: number; width: number; seed?: number }) {
   const { theme } = useSketch();
   const end = x + width;
+  if (theme.marker === 'none') return null;
+  if (theme.marker === 'underline') {
+    return <SketchShape kind="path" seed={seed} stroke={theme.highlight} strokeWidth={2.5} roughness={0.45}
+      d={`M${x} ${y + 17} L${end} ${y + 17}`} />;
+  }
   return <SketchShape kind="path" seed={seed} fill={theme.highlight} stroke="none" roughness={0.45}
     d={`M${x} ${y + 3} Q${x + width / 2} ${y - 4} ${end} ${y} L${end - 3} ${y + 15} Q${x + width / 2} ${y + 11} ${x} ${y + 17} Z`} />;
 }
