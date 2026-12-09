@@ -26,11 +26,18 @@ npx playwright install chromium
 npm run dev
 ```
 
-`npm run build` builds the library in `lib/` and the gallery in `dist/`. Open `dist/index.html` in a browser to use the gallery offline. `npm run verify` runs the full build, Vitest, Chromium interaction tests, and batch export. Exports are written to `exports/<theme>/`.
+`npm run build` builds the library in `lib/` and the gallery in `dist/`. Open `dist/index.html` in a browser to use the gallery offline. Run `npm run check` for the library and gallery checks, or [verify both deployment builds](#verify-both-deployment-builds) before publishing.
 
 ## Serve Markdown via HTTP
 
-The GitHub Pages workflow publishes the project gallery, `index.md`, `llms.txt`, the sitemap, and the About, Contact, and Privacy pages. GitHub Pages only serves static files, so it can't return Markdown and HTML from the same URL. That needs a host that varies the response by the `Accept` header. The owner homepage at `https://tjeerd-menno.github.io/` is a separate site.
+Both sites publish the gallery, agent guide, sitemap, trust pages, and Slidev examples.
+
+| Host | Fieldnotes base path | Expected Markdown behavior |
+| --- | --- | --- |
+| [GitHub Pages](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/) | `/fieldnotes-technical-infographics/` | The homepage and missing pages serve HTML. `index.md` and `404.md` are available as direct files. |
+| [Azure Static Web Apps](https://fieldnotes.tjeerdmenno.net/) | `/` | The homepage and missing pages honor `Accept` and send `Vary: Accept`. A missing URL returns HTTP 404 in either format. |
+
+Use the Azure URL for Ora's homepage and 404 audit. Confirm that the report's checked URLs use `fieldnotes.tjeerdmenno.net`. Ora can display the GitHub Pages project path in the report title while probing the separate owner homepage at `tjeerd-menno.github.io`.
 
 Run `npm ci`, `npm run build`, and `npm run serve` to serve the built gallery and exercise the negotiated responses. With the default project URL, verify from another terminal.
 
@@ -46,15 +53,23 @@ For a deployment on a host that runs Node, set `FIELDNOTES_SITE_URL` to the fina
 
 ### Azure Static Web Apps
 
-The [verification workflow](.github/workflows/verify.yml) publishes [fieldnotes.tjeerdmenno.net](https://fieldnotes.tjeerdmenno.net/) after successful verification of a push to `main`. The Azure job uses `AZURE_STATIC_WEB_APPS_API_TOKEN` from the `azure-static-web-apps` GitHub environment and checks the public HTML, Markdown, and missing-page responses after deployment. GitHub Pages has its own deployment job and continues to use the default project URL.
+The [verification workflow](.github/workflows/verify.yml) builds and tests both variants on pull requests and pushes. On a successful `main` run, each production job deploys its artifact from that run and exercises the live probe manual, SVG, and slide. The Azure job uses `AZURE_STATIC_WEB_APPS_API_TOKEN` from the `azure-static-web-apps` GitHub environment and also checks live HTML and Markdown negotiation for the homepage and missing URLs.
 
-For a manual Azure deployment, set `FIELDNOTES_SITE_URL=https://fieldnotes.tjeerdmenno.net/` and run `npm exec vite -- build --mode azure` to build the hosted gallery in `dist-azure`. Build the Slidev example into `dist-azure/slides` with base `/slides/` and export its PDF into the same directory. Run `node scripts/stage-azure.mjs` to add the Azure routing file and copy the negotiated documents and managed functions to `dist-azure-api`. Install the function dependencies with `npm ci --prefix dist-azure-api --omit=dev`. Supply the Azure deployment token through `SWA_CLI_DEPLOYMENT_TOKEN` and run the upload command.
+For a manual Azure deployment, run the [shared verification command](#verify-both-deployment-builds) with Node.js 22. It prepares the gallery, both decks, the probe manual and SVG, and the managed API in `dist-azure/` and `dist-azure-api/`. Supply the Azure deployment token through `SWA_CLI_DEPLOYMENT_TOKEN` and upload those directories.
 
 ```sh
 npx --yes --package @azure/static-web-apps-cli@2.1.0 swa deploy ./dist-azure --api-location ./dist-azure-api --api-language node --api-version 22 --env production
 ```
 
-Azure routes the homepage and unmatched paths to the managed functions. Run `node scripts/verify-azure-deployment.mjs` after the upload to check the deployed responses.
+Azure routes the homepage and unmatched paths to the managed functions. After the upload, run `node scripts/verify-azure-deployment.mjs` to compare the live responses with the built files. Set `FIELDNOTES_PROBE_LIVE_URL` to the public site URL, including its trailing slash, and run `npm run test:published-probe` to exercise the manual, SVG, and slide. The same probe command works with the GitHub Pages project URL.
+
+### Check a release or search audit
+
+Use authenticated `gh pr checks` or `gh run view` for workflow status and `gh run download` for the verified site artifacts. For the standalone PR preview, take the artifact ID from the workflow summary link and save the raw HTML response from `gh api 'repos/{owner}/{repo}/actions/artifacts/ARTIFACT_ID/zip'`.
+
+For an indexing check, open the [verified Azure property in Search Console](https://search.google.com/search-console?resource_id=https%3A%2F%2Ffieldnotes.tjeerdmenno.net%2F) in the signed-in browser. Check `sitemap.xml` under Sitemaps and inspect the exact Azure homepage URL in URL Inspection. Record sitemap acceptance, any indexing request, and the reported indexing status separately.
+
+Keep Playwright CLI snapshots in `.playwright-cli/` and test traces in `test-results/`. Both directories are ignored. When inspecting a hosted page, capture the control or receipt needed to verify the result.
 
 ## Author a figure
 
@@ -238,7 +253,20 @@ scripts/export.mjs      Batch figure exports and reference screenshots
 plugins/fieldnotes/     Shared authoring skill and host manifests
 ```
 
-Components and tokens ship in one npm package, so they can't drift apart. The gallery imports the same sources as the package build. The structured renderer only handles linear processes and zero-based bars. Anything else is a custom composition. Use `npm run verify` after updating the lockfile. CI runs the same checks and builds downloadable artifacts.
+Components and tokens ship in one npm package, so they can't drift apart. The gallery imports the same sources as the package build. The structured renderer only handles linear processes and zero-based bars. Anything else is a custom composition.
+
+### Verify both deployment builds
+
+Run the same `npm run verify` command locally and in CI. Use Node.js 22.22 or later on the 22 line to match the managed Azure API runtime.
+
+```sh
+npm ci
+npm ci --prefix examples/slidev
+npx playwright install chromium
+npm run verify
+```
+
+Verification builds both site variants, exercises their decks and published probe examples, runs the gallery, unit, CLI, and process-review suites, and batch-exports the gallery. The resulting site directories are `dist/` for Pages and `dist-azure/` with `dist-azure-api/` for Azure. Gallery exports go to `exports/<theme>/`.
 
 ### Verify a release on Windows MXC
 
