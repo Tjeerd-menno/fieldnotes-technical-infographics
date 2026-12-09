@@ -229,7 +229,13 @@ function App() {
         </main>
         <footer className="site-footer shell">
           <a href="#top" className="wordmark">Fieldnotes<span>.</span></a>
-          <div><a href={repository}>Source on GitHub ↗</a> <a href="https://microsoft.github.io/FreeHand/">Freehand inspiration ↗</a></div>
+          <div>
+            <a href="./about/">About</a>
+            <a href="./contact/">Contact</a>
+            <a href="./privacy/">Privacy</a>
+            <a href={repository}>Source on GitHub ↗</a>
+            <a href="https://microsoft.github.io/FreeHand/">Freehand inspiration ↗</a>
+          </div>
         </footer>
       </div>
     </MotionConfig>

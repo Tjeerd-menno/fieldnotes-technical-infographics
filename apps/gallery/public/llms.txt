@@ -1,0 +1,22 @@
+# Fieldnotes
+
+> Fieldnotes is a React and SVG toolkit and gallery for accessible, editable technical infographics.
+
+### When to use this
+
+Use Fieldnotes when you need to explain a technical process, compare system behavior, draw an architecture, or turn a small labeled dataset into an editable figure. It also fits a staged walkthrough that needs a complete static fallback, including a figure embedded in a Slidev presentation.
+
+Install the Fieldnotes plugin using the installation guide, then ask your coding agent to use the `technical-infographics` skill. Supply the source material, the audience and takeaway, and the output you need, such as a staged React figure with an SVG export. For structured process or bar data, call `parseFigure` from `@fieldnotes/infographics/core` and render it with `SpecFigure`. For a tailored composition, define a `Story` and render it with `StoryFigure`. Rendering and export run in the consuming project.
+
+## Documentation
+
+- [Gallery overview](index.md): Browse field-study topics, authoring entry points, and available exports.
+- [Plugin installation](https://raw.githubusercontent.com/Tjeerd-menno/fieldnotes-technical-infographics/main/plugins/fieldnotes/README.md): Install in Codex, Claude Code, or GitHub Copilot and see a sample prompt.
+- [Authoring guide](https://raw.githubusercontent.com/Tjeerd-menno/fieldnotes-technical-infographics/main/README.md): Find the figure APIs, worked examples, and build and export commands.
+- [Skill instructions](https://raw.githubusercontent.com/Tjeerd-menno/fieldnotes-technical-infographics/main/plugins/fieldnotes/skills/technical-infographics/SKILL.md): Follow the source, layout, rendering, and verification workflow.
+
+## Optional
+
+- [About Fieldnotes](about/): Project scope and public source.
+- [Contact](contact/): Report a problem or give feedback through GitHub.
+- [Privacy](privacy/): Gallery storage, exports, hosting, and external services.

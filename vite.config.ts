@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { sitePages } from './apps/gallery/site-pages.ts';
 
 const outDir = resolve('dist');
 const noticeName = 'THIRD_PARTY_NOTICES.md';
@@ -23,6 +24,6 @@ const inlineNotices: Plugin = {
 export default defineConfig({
   root: 'apps/gallery',
   base: './',
-  plugins: [react(), viteSingleFile(), inlineNotices],
+  plugins: [react(), viteSingleFile(), sitePages(), inlineNotices],
   build: { outDir, emptyOutDir: true, license: { fileName: noticeName } }
 });

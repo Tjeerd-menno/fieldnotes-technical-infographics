@@ -1,0 +1,152 @@
+import type { Plugin } from 'vite';
+import { themes } from '../../packages/infographics/theme.ts';
+
+const repository = 'https://github.com/Tjeerd-menno/fieldnotes-technical-infographics';
+const markdownType = 'text/markdown';
+
+const trustPages = {
+  about: {
+    title: 'About Fieldnotes',
+    description: 'Learn who maintains Fieldnotes and how the technical infographic gallery and toolkit work.',
+    body: `
+      <p>Fieldnotes is a technical infographic gallery and authoring toolkit maintained by <a href="https://github.com/Tjeerd-menno">Tjeerd-menno Douma</a>. It uses React and SVG to explain how technical systems work through illustrated, annotated figures.</p>
+      <p>The gallery includes worked examples such as event sourcing, cache-aside reads, and asynchronous request delivery. Each study has a text transcript. Readers can move through the explanation one step at a time or download the complete figure as SVG, PNG, or standalone HTML.</p>
+      <p>The <a href="${repository}#author-a-figure">authoring guide</a> explains how to build a figure from structured data or compose a custom SVG story. The <a href="${repository}">public repository</a> contains the source, examples, and verification workflow. Read the example’s source notes before reusing a figure as a reference for your own system.</p>`
+  },
+  contact: {
+    title: 'Contact Fieldnotes',
+    description: 'Find the public issue tracker for Fieldnotes feedback, corrections, and bug reports.',
+    body: `
+      <p>Use the <a href="${repository}/issues">Fieldnotes GitHub issue tracker</a> to ask about the toolkit, report a gallery problem, request an improvement, or flag an unclear explanation. Search existing issues first so related reports and answers stay together.</p>
+      <p>For a figure correction, include its title, the caption or label in question, and a source that supports the correction. For a rendering or export problem, include your browser or toolkit version, the steps to reproduce it, and the export format you selected. A small example with synthetic data helps when the original material is sensitive.</p>
+      <p>Issues and attachments are public. Keep personal information, credentials, and private diagrams out of reports. The <a href="../privacy/">privacy page</a> explains how GitHub handles interactions with the repository and how the gallery stores your theme choice.</p>`
+  },
+  privacy: {
+    title: 'Fieldnotes privacy',
+    description: 'How the Fieldnotes gallery handles theme settings, downloads, hosting, and external links.',
+    body: `
+      <p>The Fieldnotes gallery uses browser local storage to remember the selected paper theme under the key <code>fieldnotes-theme</code>. You can remove this preference by clearing the site’s local storage in your browser. The gallery itself does not include analytics scripts, an account form, or a figure upload service.</p>
+      <p>Gallery exports are generated in your browser. When you select SVG, PNG, or HTML, the gallery prepares a local download from the figure already on the page.</p>
+      <p>GitHub Pages hosts the public gallery. GitHub’s <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">General Privacy Statement</a> describes how GitHub handles requests and interactions with its services. Following links to sources or other sites takes you to services governed by their own privacy policies. Reports posted to the <a href="../contact/">public issue tracker</a> can be read by other visitors.</p>`
+  }
+};
+
+const paper = themes.paper;
+const pageStyle = `
+  body { margin: 0 auto; max-width: 46rem; padding: 2rem clamp(1.25rem, 5vw, 3rem);
+    color: ${paper.ink}; background: ${paper.paper}; font: 1.16rem/1.6 ${paper.body}; }
+  a { color: ${paper.blue}; text-underline-offset: .18em; }
+  a:focus-visible { outline: 2px solid ${paper.blue}; outline-offset: 4px; }
+  header, footer { padding-block: .8rem; font: .9rem/1.5 ${paper.ui}; }
+  header { border-bottom: 1px solid ${paper.rule}; }
+  footer { margin-top: 2rem; border-top: 1px solid ${paper.rule}; }
+  nav { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }
+  h1 { line-height: 1.1; }
+`;
+
+function documentPage(
+  { title, description, body }: { title: string; description: string; body: string },
+  canonical: string,
+  home: string
+) {
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="${description}">
+    ${canonical ? `<link rel="canonical" href="${canonical}">` : '<meta name="robots" content="noindex">'}
+    <link rel="describedby" href="${home}llms.txt">
+    <title>${title}</title>
+    <style>${pageStyle}</style>
+  </head>
+  <body>
+    <header><a href="${home}">Fieldnotes gallery</a></header>
+    <main>
+      <h1>${title}</h1>
+      ${body}
+    </main>
+    <footer><nav aria-label="Project information">
+      <a href="${home}about/">About</a>
+      <a href="${home}contact/">Contact</a>
+      <a href="${home}privacy/">Privacy</a>
+    </nav></footer>
+  </body>
+</html>
+`;
+}
+
+export function sitePages(): Plugin {
+  const site = new URL(process.env.FIELDNOTES_SITE_URL ?? 'https://tjeerd-menno.github.io/fieldnotes-technical-infographics/');
+  if (!['http:', 'https:'].includes(site.protocol) || site.username || site.password || site.search || site.hash
+    || !/^(?:\/[\w.-]+)*\/$/.test(site.pathname)) {
+    throw new Error('FIELDNOTES_SITE_URL must be an HTTP(S) site directory URL with a trailing slash.');
+  }
+  const homepage = site.href;
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    '@id': `${homepage}#fieldnotes`,
+    name: 'Fieldnotes',
+    description: 'A gallery and toolkit for accessible technical infographics with React and SVG.',
+    url: homepage,
+    applicationCategory: 'DeveloperApplication',
+    keywords: ['technical infographics', 'React and SVG diagrams'],
+    maintainer: {
+      '@type': 'Person',
+      name: 'Tjeerd-menno Douma',
+      url: 'https://tjeerd-menno.github.io/',
+      sameAs: 'https://github.com/Tjeerd-menno'
+    },
+    softwareHelp: {
+      '@type': 'CreativeWork',
+      url: `${homepage}#author`
+    }
+  };
+
+  return {
+    name: 'fieldnotes-site-pages',
+    enforce: 'post',
+    transformIndexHtml() {
+      return [
+        { tag: 'link', attrs: { rel: 'canonical', href: homepage }, injectTo: 'head' },
+        { tag: 'link', attrs: { rel: 'alternate', type: markdownType, href: './index.md' }, injectTo: 'head' },
+        { tag: 'link', attrs: { rel: 'describedby', href: './llms.txt' }, injectTo: 'head' },
+        { tag: 'script', attrs: { type: 'application/ld+json' }, children: JSON.stringify(structuredData), injectTo: 'head' }
+      ];
+    },
+    generateBundle: {
+      order: 'post',
+      handler() {
+        for (const [path, page] of Object.entries(trustPages)) {
+          this.emitFile({
+            type: 'asset', fileName: `${path}/index.html`,
+            source: documentPage(page, `${homepage}${path}/`, '../')
+          });
+        }
+
+        const message = 'The requested page could not be found. Its address may have changed.';
+        const recoveryLink = `${site.pathname}llms.txt`;
+        this.emitFile({
+          type: 'asset', fileName: '404.html',
+          source: documentPage({
+            title: '404 — Page not found',
+            description: message,
+            body: `<p>${message}</p><p><a href="${recoveryLink}">Read the Fieldnotes documentation index</a> to find the gallery and authoring guides.</p>`
+          }, '', site.pathname)
+        });
+        this.emitFile({
+          type: 'asset', fileName: '404.md',
+          source: `# 404 — Page not found\n\n${message}\n\n[Read the Fieldnotes documentation index](${recoveryLink}) to find the gallery and authoring guides.\n`
+        });
+
+        const locations = ['', ...Object.keys(trustPages).map(path => `${path}/`)];
+        const entries = locations.map(path => `  <url><loc>${homepage}${path}</loc></url>`).join('\n');
+        this.emitFile({
+          type: 'asset', fileName: 'sitemap.xml',
+          source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`
+        });
+      }
+    }
+  };
+}

@@ -6,6 +6,8 @@ Fieldnotes is a React and SVG framework for explaining technical systems through
 
 [Read the online authoring guides](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/#author) for a quickstart and how-tos on icons, animation, and export.
 
+[Read the agent guide](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/llms.txt) for when to use Fieldnotes and which authoring entry points to start with.
+
 [Browse sample agent prompts](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/#guide-agent-prompts) for the `technical-infographics` skill.
 
 [Present the live Slidev deck](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/slides/) or [use the starter](examples/slidev/) to turn Fieldnotes illustrations into click-driven slides with speaker notes and export them to PDF or PowerPoint.
@@ -25,6 +27,22 @@ npm run dev
 ```
 
 `npm run build` builds the library in `lib/` and the gallery in `dist/`. Open `dist/index.html` in a browser to use the gallery offline. `npm run verify` runs the full build, Vitest, Chromium interaction tests, and batch export. Exports are written to `exports/<theme>/`.
+
+## Serve Markdown via HTTP
+
+The GitHub Pages workflow publishes the project gallery, `index.md`, `llms.txt`, the sitemap, and the About, Contact, and Privacy pages. GitHub Pages serves static files. Same-URL Markdown negotiation requires an HTTP host that can vary responses by `Accept`. The owner homepage at `https://tjeerd-menno.github.io/` is a separate site.
+
+Run `npm ci`, `npm run build`, and `npm run serve` to serve the built gallery and exercise the negotiated responses. With the default project URL, verify from another terminal.
+
+```sh
+curl -sS -L -i -H 'Accept: text/markdown' http://127.0.0.1:4174/fieldnotes-technical-infographics/
+curl -sS -L -i -H 'Accept: text/html' http://127.0.0.1:4174/fieldnotes-technical-infographics/
+curl -sS -L -i -H 'Accept: text/markdown' http://127.0.0.1:4174/fieldnotes-technical-infographics/missing-page
+```
+
+The requests should return Markdown with HTTP 200, HTML with HTTP 200, and Markdown with HTTP 404, respectively. All three send `Vary: Accept`. The 404 body links to `llms.txt`.
+
+For a deployment on a host that runs Node, set `FIELDNOTES_SITE_URL` to the final public URL, including its trailing slash, for both build and runtime. A URL ending at the hostname serves Fieldnotes at the origin root. The server defaults to `127.0.0.1:4174` and accepts `HOST` and `PORT`. If you deploy the Slidev example on the same host, build it into `dist/slides` with the public gallery path followed by `slides/` as its base. Review the privacy page for the chosen host and retest the public URL through its HTTPS proxy.
 
 ## Author a figure
 
