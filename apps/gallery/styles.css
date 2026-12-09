@@ -26,6 +26,9 @@ a { color: var(--blue); text-underline-offset: 0.21em; }
 }
 html[data-theme="night"] { color-scheme: dark; background: #242924; }
 html[data-theme="blueprint"] { background: #eef5fa; }
+html[data-theme="dusk"] { color-scheme: dark; background: #1c1f2e; }
+html[data-theme="drafting"] { background: #eef5fa; }
+html[data-theme="circuit"] { color-scheme: dark; background: #141414; }
 .shell { width: min(100%, 1220px); margin-inline: auto; }
 .skip { position: absolute; z-index: 3; left: 20px; top: 16px; padding: 8px; background: var(--surface); transform: translateY(-180%); }
 .skip:focus { transform: none; }

@@ -40,6 +40,14 @@ export function Notebook({
   staticMode = false, width = drawing.width, height = drawing.height, grid = true
 }: NotebookProps) {
   const id = 'fieldnote-' + useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const gap = theme.gridSize ?? drawing.gridSize;
+  const background = grid ? theme.background ?? 'grid' : 'plain';
+  const pattern = {
+    grid: <path d={`M${gap} 0H0V${gap}`} fill="none" stroke={theme.grid} />,
+    dots: <circle cx={gap / 2} cy={gap / 2} r={1.3} fill={theme.grid} />,
+    ruled: <path d={`M0 ${gap - 0.5}H${gap}`} fill="none" stroke={theme.grid} />,
+    plain: null
+  }[background];
   return (
     <context.Provider value={{ theme, stage, staticMode, width, height }}>
       <svg
@@ -52,14 +60,10 @@ export function Notebook({
         <title id={`${id}-title`}>{title}</title>
         <desc id={`${id}-desc`}>{description}</desc>
         <defs>
-          {grid && (
-            <pattern id={`${id}-grid`} width={drawing.gridSize} height={drawing.gridSize} patternUnits="userSpaceOnUse">
-              <path d={`M${drawing.gridSize} 0H0V${drawing.gridSize}`} fill="none" stroke={theme.grid} />
-            </pattern>
-          )}
+          {pattern && <pattern id={`${id}-grid`} width={gap} height={gap} patternUnits="userSpaceOnUse">{pattern}</pattern>}
         </defs>
         <rect width={width} height={height} fill={theme.paper} />
-        {grid && <rect width={width} height={height} fill={`url(#${id}-grid)`} />}
+        {pattern && <rect width={width} height={height} fill={`url(#${id}-grid)`} />}
         {children}
       </svg>
     </context.Provider>
@@ -87,12 +91,19 @@ export type ShapeProps = ({
   fillStyle?: FillStyle;
 };
 
+// Built-in themes leave these unset, so their geometry stays byte-for-byte identical.
+const lineScale = (theme: Theme) => theme.strokeWidth === undefined ? 1 : theme.strokeWidth / drawing.strokeWidth;
+const roughScale = (theme: Theme) => theme.roughness === undefined ? 1 : theme.roughness / drawing.roughness;
+
 export function SketchShape(props: ShapeProps) {
   const { theme } = useSketch();
   const {
-    kind, seed, stroke = theme.ink, fill = 'none', strokeWidth = drawing.strokeWidth,
-    roughness = drawing.roughness, fillStyle = 'solid'
+    kind, seed, stroke = theme.ink, fill = 'none', fillStyle = 'solid'
   } = props;
+  // A theme's line weight and roughness scale every mark, including ones drawn at explicit values.
+  const strokeWidth = (props.strokeWidth ?? drawing.strokeWidth) * lineScale(theme);
+  const roughness = (props.roughness ?? drawing.roughness) * roughScale(theme);
+  const hachureGap = theme.hatchGap ?? drawing.hatchGap;
 
   const path = kind === 'path' ? props.d : undefined;
   const x = kind === 'path' ? 0 : props.x;
@@ -102,15 +113,22 @@ export function SketchShape(props: ShapeProps) {
   const paths = useMemo(() => {
     const options: Options = {
       seed: Number.isSafeInteger(seed) && seed > 0 ? seed : 1,
-      stroke, fill, strokeWidth, roughness, fillStyle, hachureGap: drawing.hatchGap,
+      stroke, fill, strokeWidth, roughness, fillStyle, hachureGap,
       fixedDecimalPlaceDigits: 2, preserveVertices: kind === 'path'
     };
     if (path !== undefined) return generator.toPaths(generator.path(path, options));
+    const radius = Math.min(theme.cornerRadius ?? 0, Math.abs(w) / 2, Math.abs(h) / 2);
+    if (kind === 'rect' && radius > 0) {
+      const [r, right, bottom] = [radius, x + w, y + h];
+      const rounded = `M${x + r} ${y}H${right - r}Q${right} ${y} ${right} ${y + r}V${bottom - r}` +
+        `Q${right} ${bottom} ${right - r} ${bottom}H${x + r}Q${x} ${bottom} ${x} ${bottom - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
+      return generator.toPaths(generator.path(rounded, options));
+    }
     const shape = kind === 'rect'
       ? generator.rectangle(x, y, w, h, options)
       : generator.ellipse(x, y, w, h, options);
     return generator.toPaths(shape);
-  }, [kind, path, x, y, w, h, seed, stroke, fill, strokeWidth, roughness, fillStyle]);
+  }, [kind, path, x, y, w, h, seed, stroke, fill, strokeWidth, roughness, fillStyle, hachureGap, theme.cornerRadius]);
 
   return (
     <g aria-hidden="true">
@@ -136,7 +154,8 @@ type LabelProps = {
 export function Label({ x, y, children, size = typographySizes.body, hand, color, anchor = 'start', weight = 400 }: LabelProps) {
   const { theme } = useSketch();
   return (
-    <text x={x} y={y} fontFamily={hand ? theme.heading : theme.body} fontSize={size}
+    <text x={x} y={y} fontFamily={hand ? theme.heading : theme.body}
+      fontSize={size * ((hand ? theme.headingScale : theme.bodyScale) ?? 1)}
       fontWeight={weight} fill={color ?? theme.ink} textAnchor={anchor}>
       {children}
     </text>
@@ -158,6 +177,11 @@ export function Lines({ lines, size = 21, leading = 1.25, ...label }: LinesProps
 export function Marker({ x, y, width, seed = 12 }: { x: number; y: number; width: number; seed?: number }) {
   const { theme } = useSketch();
   const end = x + width;
+  if (theme.marker === 'none') return null;
+  if (theme.marker === 'underline') {
+    return <SketchShape kind="path" seed={seed} stroke={theme.highlight} strokeWidth={2.5} roughness={0.45}
+      d={`M${x} ${y + 17} L${end} ${y + 17}`} />;
+  }
   return <SketchShape kind="path" seed={seed} fill={theme.highlight} stroke="none" roughness={0.45}
     d={`M${x} ${y + 3} Q${x + width / 2} ${y - 4} ${end} ${y} L${end - 3} ${y + 15} Q${x + width / 2} ${y + 11} ${x} ${y + 17} Z`} />;
 }
@@ -214,7 +238,7 @@ export function Arrow({ from, to, seed, label, color, curve = 0 }: {
     <g>
       {staticMode || reduced
         ? <SketchShape kind="path" d={line} seed={seed} stroke={stroke} />
-        : <motion.path d={line} fill="none" stroke={stroke} strokeWidth={drawing.strokeWidth}
+        : <motion.path d={line} fill="none" stroke={stroke} strokeWidth={drawing.strokeWidth * lineScale(theme)}
             strokeLinecap="round" initial={false} animate={{ pathLength: visible ? 1 : 0 }}
             transition={{ duration: 0.55 }} />}
       <SketchShape kind="path" d={tip} seed={seed + 1} stroke={stroke} />

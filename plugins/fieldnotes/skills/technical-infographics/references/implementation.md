@@ -35,9 +35,13 @@ For a custom composition, put the semantic description and captions in a `Story`
 
 Use `Reveal` for important changes and `usePlayback` for optional timed steps. Keep the complete view available as an explicit control or default state. Provide manual steps, reduced-motion behavior and a complete `staticMode` rendering. Keep captions and source data separate from motion state.
 
+## Apply a project theme
+
+When the project has a Fieldnotes theme JSON, or the user asks for brand colors, write or reuse a theme file that sets `extends` and only the tokens that change: colors, fonts, `marker` for heading emphasis, `background` and `gridSize` for the paper, `strokeWidth`, `roughness`, `hatchGap` and `cornerRadius` for lines and cards, and `headingScale` or `bodyScale` when a wider font needs to fit the layout. Inspect every label after changing fonts. Run `npm exec -- fieldnotes theme <file> --json` and fix every pair it reports before rendering. Render process JSON with `--theme <file>`. In React, pass the file through `parseTheme` from `@fieldnotes/infographics/core` and give the result to the figure's `theme` prop. Keep using theme tokens in custom compositions rather than literal colors, so the figure follows the theme. [Custom theme guide](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#make-a-custom-theme)
+
 ## Use icons in a diagram
 
-Add an optional `icon` reference such as `streamline-ultimate-color:database-1` to a process step, or place a `DiagramIcon` beside a label in a custom SVG story. Use the actual component role in the description and label. Register other packs through `iconPacks` with trusted inline React SVG components that accept `width` and `height`. For an authored composition using the bundled icons, add `<Footer>{streamlineIconCredit}</Footer>` so the attribution survives raster export. [Icon authoring guide](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#illustrate-a-diagram-with-icons)
+Add an optional `icon` reference such as `streamline-ultimate-color:database-1` or `lucide:database` to a process step, with an optional `tone` (`ink`, `muted`, `red`, `blue`, `green`) to color an outline icon from the theme. Prefer `lucide` outline icons with clean or sans-serif themes, and give the same tone to steps with the same meaning, or place a `DiagramIcon` beside a label in a custom SVG story. Use the actual component role in the description and label. Register other packs through `iconPacks` with trusted inline React SVG components that accept `width` and `height`. For an authored composition using the bundled icons, add `<Footer>{streamlineIconCredit}</Footer>` so the attribution survives raster export. [Icon authoring guide](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#illustrate-a-diagram-with-icons)
 
 ## Export and verify
 

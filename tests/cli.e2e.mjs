@@ -69,6 +69,24 @@ test('a documentation repository can install, validate, render and diff with the
   const summary = await npm(['exec', '--offline', '--', 'fieldnotes', 'diff', baseline, file], project);
   assert.match(summary.stdout, /- \*\*Added\*\* “Approve” at step 2/);
   await fails(['diff', baseline], /fieldnotes diff/);
+
+  await writeFile(join(project, 'dusk.json'), JSON.stringify({ extends: 'night', paper: '#1d1f2b', surface: '#252838' }));
+  const dusk = await cli('theme', 'dusk.json');
+  assert.equal(dusk.ok, true);
+  assert.equal(dusk.theme.paper, '#1d1f2b');
+  assert.equal((await cli('theme', 'blueprint')).theme.ink, '#193650');
+  const themed = await cli('render', file, '--out', 'dusk figure', '--theme', 'dusk.json');
+  assert.equal(themed.warnings, undefined);
+  assert.match(await readFile(themed.files['figure.svg'], 'utf8'), /fill="#1d1f2b"/);
+  await writeFile(join(project, 'faint.json'), JSON.stringify({ muted: '#cccccc' }));
+  await fails(['theme', 'faint.json'], /text pairs fall below 4\.5:1/);
+  const faint = await cli('render', file, '--out', 'faint figure', '--theme', 'faint.json');
+  assert.match(faint.warnings[0], /muted on paper has contrast/);
+  await fails(['render', file, '--theme', 'sepia'], /Unknown theme "sepia"/);
+  await writeFile(join(project, 'typo.json'), JSON.stringify({ mutd: '#000000' }));
+  await fails(['render', file, '--out', 'typo', '--theme', 'typo.json'], /typo\.json: Unknown theme token "mutd"/);
+  assert.ok(!(await readdir(project)).includes('typo'));
+  await fails(['validate', file, '--theme', 'night'], /fieldnotes render/);
   await writeFile(input, JSON.stringify({ ...spec, steps: [{ label: 'Review' }] }));
   await fails(['validate', file], /steps\[0\]\.caption/);
   await fails(['diff', baseline, file], /procedure draft\.json: steps\[0\]\.caption/);

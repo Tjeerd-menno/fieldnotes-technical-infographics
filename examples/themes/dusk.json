@@ -1,0 +1,19 @@
+{
+  "extends": "night",
+  "paper": "#1c1f2e",
+  "surface": "#242838",
+  "ink": "#efeaf6",
+  "muted": "#b9b6cc",
+  "grid": "#272b3d",
+  "rule": "#5d6180",
+  "red": "#ffa48f",
+  "blue": "#9fcbff",
+  "green": "#a9dcb4",
+  "highlight": "#5e4b8b",
+  "wash": "#3a3352",
+  "blueWash": "#24344f",
+  "redWash": "#47303a",
+  "greenWash": "#263f39",
+  "background": "dots",
+  "gridSize": 20
+}

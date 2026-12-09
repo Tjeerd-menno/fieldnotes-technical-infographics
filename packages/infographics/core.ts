@@ -1,4 +1,6 @@
 /** Content contracts that can be used without React or a browser. */
+export * from './theme.js';
+
 export type FigureContent = {
   id: string;
   title: string;
@@ -8,7 +10,10 @@ export type FigureContent = {
 /** A local SVG reference in the form `pack:name`. */
 export type IconReference = `${string}:${string}`;
 
-export type ProcessStep = { id?: string; label: string; caption: string; icon?: IconReference };
+/** Theme colors a step's icon can take. */
+export const stepTones = ['ink', 'muted', 'red', 'blue', 'green'] as const;
+export type StepTone = typeof stepTones[number];
+export type ProcessStep = { id?: string; label: string; caption: string; icon?: IconReference; tone?: StepTone };
 export type BarDatum = { label: string; value: number };
 
 export type ProcessSpec = FigureContent & {
@@ -79,6 +84,12 @@ export function parseFigure(value: unknown): FigureSpec {
           throw new TypeError(`${path}.icon must be a lowercase pack:name reference`);
         }
         content.icon = icon as IconReference;
+      }
+      if (step.tone !== undefined) {
+        if (!(stepTones as readonly unknown[]).includes(step.tone)) {
+          throw new TypeError(`${path}.tone must be one of ${stepTones.join(', ')}`);
+        }
+        content.tone = step.tone as StepTone;
       }
       return content;
     });

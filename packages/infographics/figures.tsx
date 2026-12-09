@@ -3,7 +3,7 @@ import type { ComponentType } from 'react';
 import type { BarDatum, FigureContent, FigureSpec } from './core.js';
 import { firstRow, layoutBars, layoutProcess, wrapWords } from './layout.js';
 import { Arrow, Footer, Heading, Label, Lines, Notebook, Reveal, SketchShape, useSketch } from './primitives.js';
-import { DiagramIcon, isBuiltInIcon, streamlineIconCredit, type IconPacks } from './icons.js';
+import { DiagramIcon, needsVisibleCredit, streamlineIconCredit, type IconPacks } from './icons.js';
 import { drawing, typographySizes, type Theme } from './theme.js';
 
 export type Story = FigureContent & {
@@ -84,7 +84,7 @@ export function SpecFigure({ spec, iconPacks, ...view }: { spec: FigureSpec; ico
   const top = firstRow + titleOffset;
   const process = spec.kind === 'process' ? layoutProcess(spec.steps, 157 + titleOffset) : undefined;
   const bottom = spec.kind === 'bars' ? layoutBars(spec.data, 1, top, 24).bottom + 63 : process?.bottom;
-  const needsIconCredit = process?.rows.some(({ icon }) => icon && isBuiltInIcon(icon));
+  const needsIconCredit = process?.rows.some(({ icon }) => icon && needsVisibleCredit(icon));
   return (
     <Notebook {...view} title={spec.title} description={description} width={drawing.width}
       height={Math.max(300, (bottom ?? 0) + (needsIconCredit ? 42 : 0))}>
@@ -100,7 +100,7 @@ export function SpecFigure({ spec, iconPacks, ...view }: { spec: FigureSpec; ico
 
 function ProcessRows({ rows, iconPacks }: { rows: ReturnType<typeof layoutProcess>['rows']; iconPacks?: IconPacks }) {
   const { theme } = useSketch();
-  return rows.map(({ y, label, caption, captionY, icon }, index) => {
+  return rows.map(({ y, label, caption, captionY, icon, tone }, index) => {
     const previous = rows[index - 1];
     const number = <>
       <SketchShape kind="ellipse" x={70} y={y + 10} w={45} h={45} seed={1401 + index * 3} fill={theme.wash} />
@@ -109,7 +109,7 @@ function ProcessRows({ rows, iconPacks }: { rows: ReturnType<typeof layoutProces
     return (
       <Reveal step={index} key={index}>
         {previous && <Arrow from={[70, previous.y + 37]} to={[70, y - 16]} seed={1400 + index * 3} color={theme.green} />}
-        {icon ? <DiagramIcon icon={icon} iconPacks={iconPacks} x={47.5} y={y - 12.5} size={45} fallback={number} /> : number}
+        {icon ? <DiagramIcon icon={icon} iconPacks={iconPacks} color={tone && theme[tone]} x={47.5} y={y - 12.5} size={45} fallback={number} /> : number}
         <Lines x={112} y={y + 5} hand size={30} weight={700} lines={label} leading={0.97} />
         <Lines x={113} y={captionY} lines={caption} size={21} color={theme.muted} leading={1.05} />
       </Reveal>

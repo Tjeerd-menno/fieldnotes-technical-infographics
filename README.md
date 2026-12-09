@@ -193,11 +193,75 @@ export default function DeliveryFigure() {
 
 For a side-by-side comparison, align equivalent actors, give the components recognizable silhouettes, and draw the return paths separately so readers can see when each system acknowledges and completes a request. [Illustrated request-delivery example](examples/request-delivery.tsx) · [Asynchronous request-reply pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply)
 
-Use Caveat for handwriting and Newsreader for prose. `themes` provides Warm paper, Night ink and Blueprint. To make your own, spread a built-in theme and override values from the `Theme` type. Shared `typography`, `typographySizes`, and `drawing` tokens cover font families, text sizes, geometry, grid, strokes and hatching. Keep a plain-text transcript or data table near figures whose evidence needs more detail than the SVG description.
+Use Caveat for handwriting and Newsreader for prose. `themes` provides Warm paper, Night ink and Blueprint. Shared `typographySizes` and `drawing` tokens cover text sizes, geometry, grid, strokes and hatching. Keep a plain-text transcript or data table near figures whose evidence needs more detail than the SVG description.
+
+### Make a custom theme
+
+A custom theme starts from a built-in theme and overrides its colors, fonts, paper pattern, or line style. Save it as JSON so the CLI, a React app, and an agent can share it. The gallery offers three examples next to the built-in themes: [Dusk](examples/themes/dusk.json) recolors Night ink on dotted paper, [Drafting](examples/themes/drafting.json) draws Blueprint with clean, straight lines on ruled paper, and [Circuit](examples/themes/circuit.json) sets crisp lines, rounded cards and sans-serif type on near-black dotted paper.
+
+```json
+{
+  "extends": "night",
+  "paper": "#1c1f2e",
+  "surface": "#242838",
+  "red": "#ffa48f",
+  "background": "dots",
+  "roughness": 0.4
+}
+```
+
+| Tokens | Role |
+| --- | --- |
+| `paper`, `surface` | Page background and the fill of cards and boxes |
+| `ink`, `muted` | Primary text and lines, then captions and metadata |
+| `grid`, `rule` | Graph-paper lines and divider rules |
+| `red`, `blue`, `green` | Accents for annotations, routes, and data series |
+| `highlight`, `wash`, `blueWash`, `redWash`, `greenWash` | The heading marker and tinted fills behind text |
+| `heading`, `body`, `ui`, `mono` | Font stacks for handwriting, prose, controls, and metadata |
+| `marker` | Heading emphasis: `highlight` (the default highlighter stroke behind the text), `underline` (a thin line in the `highlight` color), or `none` |
+| `background`, `gridSize` | Paper pattern (`grid`, `dots`, `ruled`, or `plain`) and its spacing, 8 to 64 |
+| `strokeWidth`, `roughness`, `hatchGap` | Line weight (0.5 to 4), pencil wobble (0 for ruler-straight lines, up to 3), and hatch spacing (3 to 24) |
+| `cornerRadius` | Rounded corners on sketched rectangles such as cards, 0 to 32 |
+| `headingScale`, `bodyScale` | Text size multipliers from 0.5 to 1.5, for fonts wider or narrower than Caveat and Newsreader |
+
+`extends` is `paper`, `night`, or `blueprint` and defaults to `paper`. Colors are `#rgb` or `#rrggbb` hex values. Unknown keys fail validation, so a typo such as `mutd` doesn't silently fall back to the base.
+
+Line style applies to every sketched mark. A shape drawn with its own `strokeWidth` or `roughness` scales by the same ratio as the theme default, so `"roughness": 0` straightens a figure's hand-drawn emphasis too. Figure geometry stays the same in every theme. Layout leaves room for Caveat and Newsreader, so when you switch to a wider font, lower `headingScale` or `bodyScale` until labels fit. Circuit uses 0.74 and 0.9 for a system sans-serif. Exports embed only those two fonts, so another font renders only where it's installed.
+
+Icons follow the theme through `currentColor`. The bundled `lucide` outline icons and any custom pack drawn that way take the theme's `ink`, a process step's `tone`, or the `color` you pass. The bundled Streamline icons are full-color artwork and keep their own colors, so pair a sans-serif theme like Circuit with Lucide. Icon packs are React components, so you register them with `iconPacks` in code rather than in theme JSON.
+
+Check a theme before you use it. `fieldnotes theme` validates the file and measures every text color against the backgrounds Fieldnotes draws it on, including `highlight` when the marker sits behind text. It exits nonzero when a pair falls below the WCAG AA ratio of 4.5:1.
+
+```sh
+npm exec -- fieldnotes theme brand.json
+npm exec -- fieldnotes render processes/release.json --theme brand.json --out docs/figures/release
+```
+
+`render --theme` accepts a built-in name or a path ending in `.json`. It still renders a theme with low contrast, but lists each failing pair as a warning, or under `warnings` with `--json`.
+
+In React, pass the JSON to `parseTheme` and give the result to any figure. `checkThemeContrast` returns the same pairs the CLI checks.
+
+```tsx
+import { checkThemeContrast, parseTheme, type FigureSpec } from '@fieldnotes/infographics/core';
+import { SpecFigure } from '@fieldnotes/infographics';
+import brand from './brand.json';
+
+const theme = parseTheme(brand);
+const lowContrast = checkThemeContrast(theme).filter(check => !check.ok);
+
+export function BrandFigure({ spec }: { spec: FigureSpec }) {
+  return <SpecFigure spec={spec} theme={theme} />;
+}
+```
 
 ### Illustrate a diagram with icons
 
-Set a process step's optional `icon` to `pack:name`, or place a `DiagramIcon` next to a label in a `Notebook` or `StoryFigure`. The bundled `streamline-ultimate-color` pack includes `desktop-computer-pc`, `notes-paper-text`, `alarm-bell-ring`, and `database-1`.
+Set a process step's optional `icon` to `pack:name`, or place a `DiagramIcon` next to a label in a `Notebook` or `StoryFigure`. Fieldnotes bundles two packs:
+
+- `streamline-ultimate-color` has full-color artwork for `desktop-computer-pc`, `notes-paper-text`, `alarm-bell-ring`, and `database-1`.
+- `lucide` has 59 outline icons from [Lucide](https://lucide.dev) that draw in the theme's colors: `activity`, `bell-ring`, `bot`, `box`, `calendar`, `check`, `circle-check`, `circle-x`, `clock`, `cloud`, `code`, `cog`, `cpu`, `database`, `eye`, `file-text`, `flag`, `folder`, `gauge`, `git-branch`, `git-commit-horizontal`, `git-merge`, `git-pull-request`, `globe`, `hard-drive`, `inbox`, `key-round`, `laptop`, `layers`, `link`, `list-checks`, `lock`, `mail`, `message-square`, `monitor`, `network`, `package`, `plug`, `refresh-cw`, `repeat`, `rocket`, `rotate-ccw`, `search`, `send`, `server`, `settings`, `shield-check`, `smartphone`, `sparkles`, `terminal`, `thermometer`, `timer`, `triangle-exclamation-point`, `user`, `users`, `webhook`, `wifi`, `workflow`, `zap`.
+
+Give a process step a `tone` of `ink`, `muted`, `red`, `blue`, or `green` to color its icon from the theme. The [ship-a-change example](examples/ship-a-change.json) uses Lucide icons with green checks, blue review and merge, and a red deploy. For another Lucide icon, copy its node from the `lucide` package into your own `iconPacks` entry.
 
 ```tsx
 import { DiagramIcon, Label, Notebook, type IconPacks } from '@fieldnotes/infographics';

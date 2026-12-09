@@ -6,7 +6,7 @@ import { layoutBars, layoutProcess } from '../packages/infographics/layout';
 import { SpecFigure } from '../packages/infographics/figures';
 import { Notebook, SketchShape } from '../packages/infographics/primitives';
 import type { IconPacks } from '../packages/infographics';
-import { isThemeName } from '../packages/infographics/theme';
+import { checkThemeContrast, contrastRatio, isThemeName, parseTheme, themes } from '../packages/infographics/theme';
 import { stageAtProgress } from '../packages/infographics/storytelling';
 
 const content = { id: 'samples', title: 'Probe samples', description: 'Readings at the sensor.' };
@@ -61,6 +61,21 @@ describe('declarative figures', () => {
     expect(markup).toContain('Ultimate Colors icons by Streamline');
   });
 
+  it('draws bundled Lucide icons in a step tone without a visible credit', () => {
+    const spec = parseFigure({ ...content, kind: 'process', steps: [
+      { label: 'Merge', caption: 'Squash into main.', icon: 'lucide:git-merge', tone: 'blue' },
+      { label: 'Deploy', caption: 'Release main.', icon: 'lucide:rocket' }
+    ] });
+    const markup = renderToStaticMarkup(createElement(SpecFigure, { spec, staticMode: true }));
+    expect(markup).toContain(`color="${themes.paper.blue}" aria-hidden="true" data-diagram-icon="lucide:git-merge"`);
+    expect(markup).toContain(`color="${themes.paper.ink}" aria-hidden="true" data-diagram-icon="lucide:rocket"`);
+    expect(markup).toContain('stroke="currentColor"');
+    expect(markup).toContain('Lucide icons · ISC License');
+    expect(markup).not.toContain('Ultimate Colors icons by Streamline');
+    expect(() => parseFigure({ ...content, kind: 'process', steps: [{ label: 'Read', caption: 'Take it.', tone: 'purple' }] }))
+      .toThrow('steps[0].tone must be one of ink, muted, red, blue, green');
+  });
+
   it.each([null, 'database', 'https://example.com/image.svg', 'pack:icon:name', '<svg>'])(
     'rejects invalid process icon %s', icon => {
       expect(() => parseFigure({ ...content, kind: 'process', steps: [{ label: 'Read', caption: 'Take a reading.', icon }] }))
@@ -105,4 +120,76 @@ it('constrains progress endpoints and rejects inherited theme names', () => {
   expect([-1, 0, 0.25, 0.99, 1, NaN].map(point => stageAtProgress(point, 4))).toEqual([0, 0, 1, 3, 3, 0]);
   expect(isThemeName('paper')).toBe(true);
   expect(isThemeName('constructor')).toBe(false);
+});
+
+describe('custom themes', () => {
+  it('completes a theme from its base and normalizes colors', () => {
+    const theme = parseTheme({ extends: 'night', red: '#F96', heading: ' Inter, sans-serif ' });
+    expect(theme).toEqual({ ...themes.night, red: '#ff9966', heading: 'Inter, sans-serif' });
+    expect(Object.isFrozen(theme)).toBe(true);
+    expect(parseTheme({})).toEqual(themes.paper);
+  });
+
+  it('rejects unknown tokens, bases, colors and unsafe font stacks', () => {
+    expect(() => parseTheme([])).toThrow('Theme must be an object');
+    expect(() => parseTheme({ extends: 'constructor' })).toThrow(/extends must be one of paper, night, blueprint/);
+    expect(() => parseTheme({ mutd: '#000' })).toThrow(/Unknown theme token "mutd"/);
+    expect(() => parseTheme({ ink: 'black' })).toThrow(/ink must be a hex color/);
+    expect(() => parseTheme({ ink: '#12345' })).toThrow(/ink must be a hex color/);
+    expect(() => parseTheme({ body: 'x;} body{color:red' })).toThrow(/body must be a font stack/);
+    expect(() => parseTheme({ mono: '' })).toThrow(/mono must be a font stack/);
+    expect(() => parseTheme({ background: 'stripes' })).toThrow(/background must be one of grid, dots, ruled, plain/);
+    expect(() => parseTheme({ roughness: -1 })).toThrow(/roughness must be a number from 0 to 3/);
+    expect(() => parseTheme({ strokeWidth: '2' })).toThrow(/strokeWidth must be a number from 0.5 to 4/);
+  });
+
+  it('keeps every built-in theme above the text contrast minimum', () => {
+    expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21);
+    for (const theme of Object.values(themes)) {
+      expect(checkThemeContrast(theme).filter(check => !check.ok)).toEqual([]);
+    }
+    const failures = checkThemeContrast(parseTheme({ muted: '#cccccc' })).filter(check => !check.ok);
+    expect(failures.map(({ foreground, background }) => `${foreground}/${background}`))
+      .toEqual(['muted/paper', 'muted/surface', 'muted/wash', 'muted/blueWash', 'muted/redWash', 'muted/greenWash']);
+  });
+
+  it('applies background patterns and scales line weight and roughness', () => {
+    const spec = parseFigure({ ...content, kind: 'process', steps: [{ label: 'Read', caption: 'Take a reading.' }] });
+    const draw = (source: object) => renderToStaticMarkup(createElement(SpecFigure, { spec, theme: parseTheme(source), staticMode: true }));
+    expect(draw({})).toContain('<path d="M24 0H0V24"');
+    expect(draw({ background: 'dots', gridSize: 20 })).toMatch(/<pattern[^>]+width="20"[^>]*><circle/);
+    expect(draw({ background: 'ruled', gridSize: 30 })).toContain('<path d="M0 29.5H30"');
+    expect(draw({ background: 'plain' })).not.toContain('<pattern');
+    expect(draw({})).toContain(`fill="${themes.paper.highlight}"`);
+    expect(draw({ marker: 'none' })).not.toContain(themes.paper.highlight);
+    expect(draw({ marker: 'underline' })).toContain(`stroke="${themes.paper.highlight}"`);
+    expect(() => parseTheme({ marker: 'strike' })).toThrow(/marker must be one of highlight, underline, none/);
+    expect(checkThemeContrast(parseTheme({ marker: 'underline', highlight: '#ffffff', paper: '#ffffff' }))
+      .some(check => check.background === 'highlight')).toBe(false);
+    expect(draw({ headingScale: 0.5 })).toContain('font-size="15"');
+    expect(draw({ bodyScale: 0.5 })).not.toBe(draw({}));
+    expect(draw({ strokeWidth: 3.3 })).toContain('stroke-width="3.3"');
+    expect(draw({ strokeWidth: 3.3 })).not.toContain('stroke-width="1.65"');
+    const clean = draw({ roughness: 0 });
+    expect(clean).not.toBe(draw({}));
+    expect(draw({ roughness: 0 })).toBe(clean);
+  });
+
+  it('rounds sketched rectangles', () => {
+    const card = (cornerRadius?: number) => renderToStaticMarkup(createElement(Notebook, {
+      title: 'Card', description: 'A card.', theme: parseTheme(cornerRadius === undefined ? {} : { cornerRadius, roughness: 0 }),
+      children: createElement(SketchShape, { kind: 'rect', seed: 4, x: 10, y: 10, w: 100, h: 40 })
+    }));
+    expect(card(12)).not.toBe(card(0));
+    expect(card(0)).toBe(card(0));
+    expect(() => parseTheme({ cornerRadius: 40 })).toThrow(/cornerRadius must be a number from 0 to 32/);
+  });
+
+  it('renders a structured figure with custom tokens', () => {
+    const theme = parseTheme({ paper: '#101820', surface: '#18222c', ink: '#f2efe6', heading: 'Inter, sans-serif' });
+    const spec = parseFigure({ ...content, kind: 'process', steps: [{ label: 'Read', caption: 'Take a reading.' }] });
+    const markup = renderToStaticMarkup(createElement(SpecFigure, { spec, theme, staticMode: true }));
+    expect(markup).toContain('fill="#101820"');
+    expect(markup).toContain('font-family="Inter, sans-serif"');
+  });
 });
