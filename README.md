@@ -219,6 +219,7 @@ A custom theme starts from a built-in theme and overrides its colors, fonts, pap
 | `highlight`, `wash`, `blueWash`, `redWash`, `greenWash` | The heading marker and tinted fills behind text |
 | `heading`, `body`, `ui`, `mono` | Font stacks for handwriting, prose, controls, and metadata |
 | `marker` | Heading emphasis: `highlight` (the default highlighter stroke behind the text), `underline` (a thin line in the `highlight` color), or `none` |
+| `iconStyle` | `color` (default) keeps the full-color Streamline art. `outline` draws each bundled Streamline icon as its Lucide twin in a theme color and drops the Streamline credit |
 | `background`, `gridSize` | Paper pattern (`grid`, `dots`, `ruled`, or `plain`) and its spacing, 8 to 64 |
 | `strokeWidth`, `roughness`, `hatchGap` | Line weight (0.5 to 4), pencil wobble (0 for ruler-straight lines, up to 3), and hatch spacing (3 to 24) |
 | `cornerRadius` | Rounded corners on sketched rectangles such as cards, 0 to 32 |
@@ -228,7 +229,7 @@ A custom theme starts from a built-in theme and overrides its colors, fonts, pap
 
 Line style applies to every sketched mark. A shape drawn with its own `strokeWidth` or `roughness` scales by the same ratio as the theme default, so `"roughness": 0` straightens a figure's hand-drawn emphasis too. Figure geometry stays the same in every theme. Layout leaves room for Caveat and Newsreader, so when you switch to a wider font, lower `headingScale` or `bodyScale` until labels fit. Circuit uses 0.74 and 0.9 for a system sans-serif. Exports embed only those two fonts, so another font renders only where it's installed.
 
-Icons follow the theme through `currentColor`. The bundled `lucide` outline icons and any custom pack drawn that way take the theme's `ink`, a process step's `tone`, or the `color` you pass. The bundled Streamline icons are full-color artwork and keep their own colors, so pair a sans-serif theme like Circuit with Lucide. Icon packs are React components, so you register them with `iconPacks` in code rather than in theme JSON.
+Icons follow the theme through `currentColor`. The bundled `lucide` outline icons and any custom pack drawn that way take the theme's `ink`, a process step's `tone`, or the `color` you pass. The bundled Streamline icons are full-color artwork. A theme with `"iconStyle": "outline"`, like Circuit, draws them as Lucide twins instead: a blue monitor and database, a green document, and a red bell, unless you pass a `color`. Icon packs are React components, so you register them with `iconPacks` in code rather than in theme JSON.
 
 Check a theme before you use it. `fieldnotes theme` validates the file and measures every text color against the backgrounds Fieldnotes draws it on, including `highlight` when the marker sits behind text. It exits nonzero when a pair falls below the WCAG AA ratio of 4.5:1.
 
@@ -285,7 +286,7 @@ export function ProbeFigure() {
 
 Pass the same `iconPacks` to `<SpecFigure spec={spec} iconPacks={iconPacks} />` to resolve IDs such as `lab:probe` in JSON. A process step with an unavailable icon keeps its numbered marker. A standalone `DiagramIcon` accepts an optional `fallback`. Coordinates set the upper-left corner and `size` sets the square viewport. A pack can use any trusted React component that renders inline SVG and forwards `width` and `height`. Use inline vector geometry for offline exports, and use `currentColor` to inherit the theme ink or the `color` prop. Built-in IDs are reserved, and you can register additional IDs in any namespace.
 
-Keep the meaning in the figure description and adjacent labels. `DiagramIcon` is decorative to assistive technology. Streamline artwork retains its original shapes and colors in the JSX conversion. Structured figures add a visible credit automatically, and SVG exports carry the source and license in the icon metadata. In a custom composition, include `<Footer>{streamlineIconCredit}</Footer>` when using the bundled pack so the credit stays visible in PNG. Carry forward attribution for any packs you add. [Worked mixed-pack example](examples/observation-alert.tsx) · [Streamline source via Iconify](https://github.com/iconify/icon-sets/blob/master/json/streamline-ultimate-color.json) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+Keep the meaning in the figure description and adjacent labels. `DiagramIcon` is decorative to assistive technology. Streamline artwork retains its original shapes and colors in the JSX conversion. Structured figures add a visible credit automatically, and SVG exports carry the source and license in the icon metadata. In a custom composition that uses the bundled pack, include `<StreamlineCredit />` so the credit stays visible in PNG. It draws nothing when the theme swaps in outline icons. Carry forward attribution for any packs you add. [Worked mixed-pack example](examples/observation-alert.tsx) · [Streamline source via Iconify](https://github.com/iconify/icon-sets/blob/master/json/streamline-ultimate-color.json) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 ## Install the library independently
 

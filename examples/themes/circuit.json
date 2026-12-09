@@ -23,5 +23,6 @@
   "cornerRadius": 12,
   "headingScale": 0.74,
   "bodyScale": 0.9,
-  "marker": "none"
+  "marker": "none",
+  "iconStyle": "outline"
 }

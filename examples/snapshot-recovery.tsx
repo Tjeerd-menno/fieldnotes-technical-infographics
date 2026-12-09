@@ -1,7 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { DiagramIcon, streamlineIconCredit, type IconReference } from '../packages/infographics';
-import { Arrow, Footer, Heading, Label, Reveal, SketchShape, useSketch } from '../packages/infographics/primitives';
-import { themes } from '../packages/infographics/theme';
+import { DiagramIcon, StreamlineCredit, type IconReference } from '../packages/infographics';
+import { Arrow, Heading, Label, Reveal, SketchShape, useSketch } from '../packages/infographics/primitives';
 import type { GalleryStory } from './stories';
 
 const events = [
@@ -30,7 +29,7 @@ function SnapshotRecovery() {
       <Arrow from={[63, 245]} to={[898, 245]} seed={1280} color={theme.muted} />
       {events.map(({ x, time, label, icon, step }) => (
         <Reveal key={time} step={step}>
-          <circle cx={x} cy={194} r={31} fill={themes.paper.surface} aria-hidden="true" />
+          <circle cx={x} cy={194} r={31} fill={theme.surface} aria-hidden="true" />
           <DiagramIcon icon={icon} x={x - 24} y={170} size={48} />
           <circle cx={x} cy={245} r={5} fill={theme.ink} aria-hidden="true" />
           <Label x={x} y={276} size={17} color={theme.muted} anchor="middle">{time}</Label>
@@ -40,14 +39,14 @@ function SnapshotRecovery() {
       <Reveal step={3}>
         <Arrow from={[356, 319]} to={[356, 370]} seed={1282} color={theme.green} />
         <SketchShape kind="path" d="M467 380 V454" seed={1284} stroke={theme.rule} />
-        <circle cx={102} cy={405} r={33} fill={themes.paper.surface} aria-hidden="true" />
+        <circle cx={102} cy={405} r={33} fill={theme.surface} aria-hidden="true" />
         <DiagramIcon icon="streamline-ultimate-color:database-1" x={77} y={380} size={50} />
         <Label x={153} y={404} hand size={31} weight={700} color={theme.green}>Batch A restored</Label>
         <Label x={153} y={432} size={20}>Present in the 09:15 snapshot.</Label>
         <Label x={514} y={404} hand size={31} weight={700} color={theme.red}>Batch B beyond the snapshot</Label>
         <Label x={514} y={432} size={20}>Written at 09:30, after the recovery point.</Label>
       </Reveal>
-      <Footer>{streamlineIconCredit}</Footer>
+      <StreamlineCredit />
     </>
   );
 }
