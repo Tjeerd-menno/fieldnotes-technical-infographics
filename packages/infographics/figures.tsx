@@ -84,7 +84,7 @@ export function SpecFigure({ spec, iconPacks, ...view }: { spec: FigureSpec; ico
   const top = firstRow + titleOffset;
   const process = spec.kind === 'process' ? layoutProcess(spec.steps, 157 + titleOffset) : undefined;
   const bottom = spec.kind === 'bars' ? layoutBars(spec.data, 1, top, 24).bottom + 63 : process?.bottom;
-  const needsIconCredit = process?.rows.some(({ icon }) => icon && needsVisibleCredit(icon));
+  const needsIconCredit = process?.rows.some(({ icon }) => icon && needsVisibleCredit(icon, view.theme));
   return (
     <Notebook {...view} title={spec.title} description={description} width={drawing.width}
       height={Math.max(300, (bottom ?? 0) + (needsIconCredit ? 42 : 0))}>

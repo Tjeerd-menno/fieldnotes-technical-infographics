@@ -1,7 +1,8 @@
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import { lucideIconNodes } from './lucide-icons.js';
 import type { IconReference } from './core.js';
-import { useSketch } from './primitives.js';
+import { Footer, useSketch } from './primitives.js';
+import type { Theme } from './theme.js';
 import { streamlineUltimateColor } from './streamline-icons.js';
 
 /** SVG components render inline and receive a square target size in notebook units. */
@@ -39,9 +40,23 @@ export function isBuiltInIcon(icon: IconReference) {
   return builtInPack(icon) !== undefined;
 }
 
-/** True for bundled icons whose license asks for visible credit (the Streamline pack, CC BY 4.0). */
-export function needsVisibleCredit(icon: IconReference) {
-  return builtInPack(icon) === streamlinePrefix;
+/** Lucide twins for the Streamline icons, drawn when a theme sets `iconStyle: 'outline'`. */
+const outlineTwins: Readonly<Record<string, { name: string; tone: 'ink' | 'red' | 'blue' | 'green' }>> = {
+  'desktop-computer-pc': { name: 'monitor', tone: 'blue' },
+  'notes-paper-text': { name: 'file-text', tone: 'green' },
+  'alarm-bell-ring': { name: 'bell-ring', tone: 'red' },
+  'database-1': { name: 'database', tone: 'blue' }
+};
+
+/** True for bundled icons whose license asks for visible credit (the Streamline pack, CC BY 4.0) in this theme. */
+export function needsVisibleCredit(icon: IconReference, theme?: Pick<Theme, 'iconStyle'>) {
+  return builtInPack(icon) === streamlinePrefix && theme?.iconStyle !== 'outline';
+}
+
+/** The visible Streamline credit for a custom composition. Draws nothing when the theme swaps in outline icons. */
+export function StreamlineCredit() {
+  const { theme } = useSketch();
+  return theme.iconStyle === 'outline' ? null : <Footer>{streamlineIconCredit}</Footer>;
 }
 
 /** Draw a decorative icon next to a text label. Coordinates locate its upper-left corner. */
@@ -58,14 +73,18 @@ export function DiagramIcon({ icon, x, y, size = 48, color, iconPacks, fallback 
   const [pack, name, extra] = icon.split(':');
   if (extra !== undefined) return fallback;
 
-  const builtIn = builtInPack(icon);
+  let builtIn = builtInPack(icon);
+  const twin = builtIn === streamlinePrefix && theme.iconStyle === 'outline' ? outlineTwins[name] : undefined;
+  if (twin) builtIn = 'lucide';
   const registered = iconPacks && Object.hasOwn(iconPacks, pack) ? iconPacks[pack] : undefined;
   const icons = builtIn ? builtInPacks[builtIn] : registered;
-  if (!icons || !Object.hasOwn(icons, name)) return fallback;
-  const Icon = icons[name];
+  const drawn = twin?.name ?? name;
+  if (!icons || !Object.hasOwn(icons, drawn)) return fallback;
+  const Icon = icons[drawn];
 
   return (
-    <g transform={`translate(${x} ${y})`} color={color ?? theme.ink} aria-hidden="true" data-diagram-icon={icon}>
+    <g transform={`translate(${x} ${y})`} color={color ?? (twin ? theme[twin.tone] : theme.ink)}
+      aria-hidden="true" data-diagram-icon={icon}>
       {builtIn && <metadata>{packMetadata[builtIn]}</metadata>}
       <Icon width={size} height={size} />
     </g>

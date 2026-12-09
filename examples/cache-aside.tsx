@@ -1,13 +1,13 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { DiagramIcon, streamlineIconCredit, type IconPacks, type IconReference } from '../packages/infographics';
-import { Arrow, Footer, Heading, Label, Reveal, SketchShape, useSketch, type Point } from '../packages/infographics/primitives';
-import { themes } from '../packages/infographics/theme';
+import { DiagramIcon, StreamlineCredit, type IconPacks, type IconReference } from '../packages/infographics';
+import { Arrow, Heading, Label, Reveal, SketchShape, useSketch, type Point } from '../packages/infographics/primitives';
 import type { GalleryStory } from './stories';
 
 function CacheSlots({ width, height }: { width: number; height: number }) {
+  const { theme } = useSketch();
   return (
     <svg width={width} height={height} viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round">
-      <rect x="2.5" y="4.5" width="19" height="15" rx="2" fill={themes.paper.blueWash} />
+      <rect x="2.5" y="4.5" width="19" height="15" rx="2" fill={theme.blueWash} />
       <path d="M8.8 5v14m6.4-14v14" />
       <path d="M5.2 12h1m5.3 0h1" strokeWidth="2" />
     </svg>
@@ -71,14 +71,14 @@ function CacheAside() {
         subtitle="The application checks the cache first and fetches the source on a miss." markerWidth={420} />
       {actors.map(({ x, icon, label, detail }) => (
         <g key={icon}>
-          <circle cx={x} cy={233} r={45} fill={themes.paper.surface} aria-hidden="true" />
-          <DiagramIcon icon={icon} x={x - 34} y={199} size={68} iconPacks={iconPacks} color={themes.paper.blue} />
+          <circle cx={x} cy={233} r={45} fill={theme.surface} aria-hidden="true" />
+          <DiagramIcon icon={icon} x={x - 34} y={199} size={68} iconPacks={iconPacks} color={theme.blue} />
           <Label x={x} y={297} hand size={29} weight={700} anchor="middle">{label}</Label>
           <Label x={x} y={318} size={17} color={theme.muted} anchor="middle">{detail}</Label>
         </g>
       ))}
       {routes.map((route, step) => <ReadRoute key={route.label} route={route} step={step} />)}
-      <Footer>{streamlineIconCredit}</Footer>
+      <StreamlineCredit />
     </>
   );
 }

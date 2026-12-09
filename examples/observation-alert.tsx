@@ -1,8 +1,7 @@
 import type { IconReference } from '../packages/infographics/core';
 import type { Story } from '../packages/infographics/figures';
-import { DiagramIcon, streamlineIconCredit, type IconPacks } from '../packages/infographics/icons';
-import { Arrow, Footer, Heading, Label, Reveal, useSketch } from '../packages/infographics/primitives';
-import { themes } from '../packages/infographics/theme';
+import { DiagramIcon, StreamlineCredit, type IconPacks } from '../packages/infographics/icons';
+import { Arrow, Heading, Label, Reveal, useSketch } from '../packages/infographics/primitives';
 
 function Gauge({ width, height }: { width: number; height: number }) {
   return (
@@ -41,9 +40,9 @@ function ObservationFlow() {
             {previous && <Arrow from={[previous.x + 52, centerY]} to={[x - 52, centerY]}
               seed={950 + index * 2} label={index === 4 ? 'over limit' : undefined}
               color={index === 4 ? theme.red : theme.muted} />}
-            <circle cx={x} cy={centerY} r={45} fill={themes.paper.surface} aria-hidden="true" />
+            <circle cx={x} cy={centerY} r={45} fill={theme.surface} aria-hidden="true" />
             <DiagramIcon icon={icon} x={x - size / 2} y={centerY - size / 2} size={size}
-              iconPacks={iconPacks} color={themes.paper.blue} />
+              iconPacks={iconPacks} color={theme.blue} />
             <Label x={x} y={297} hand size={29} weight={700} anchor="middle">{label}</Label>
             <Label x={x} y={321} size={18} anchor="middle" color={theme.muted}>{detail}</Label>
           </Reveal>
@@ -54,7 +53,7 @@ function ObservationFlow() {
         <Label x={638} y={377} hand size={23} color={theme.muted} anchor="end">Within limit</Label>
         <Label x={681} y={377} size={18}>Record only</Label>
       </Reveal>
-      <Footer>{streamlineIconCredit}</Footer>
+      <StreamlineCredit />
     </>
   );
 }

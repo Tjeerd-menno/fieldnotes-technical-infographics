@@ -107,7 +107,7 @@ export function ProbeFigure() {
     <Label x={112} y={102}>Signal probe</Label>
   </Notebook>;
 }`}</Code>
-            <p>Pass the same <code>iconPacks</code> to <code>SpecFigure</code> to use <code>lab:probe</code> in JSON. Give icons nearby text labels. Use <code>{'<Footer>{streamlineIconCredit}</Footer>'}</code> in custom diagrams with bundled Streamline art so credit survives PNG export.</p>
+            <p>Pass the same <code>iconPacks</code> to <code>SpecFigure</code> to use <code>lab:probe</code> in JSON. Give icons nearby text labels. Use <code>{'<StreamlineCredit />'}</code> in custom diagrams with bundled Streamline art so credit survives PNG export. A theme with <code>iconStyle: 'outline'</code> swaps that art for Lucide outlines in theme colors.</p>
             <p><a href="#gallery" onClick={() => openStudy('cache-aside')}>See the built-in and custom icons in Cache hit and miss ↑</a></p>
           </article>
 

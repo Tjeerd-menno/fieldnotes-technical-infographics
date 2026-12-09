@@ -44,6 +44,10 @@ test('offline gallery, nine studies, keyboard navigation and a persisted theme',
   await expect(page.locator('[data-notebook] pattern').first()).toHaveAttribute('width', '32');
   await page.getByLabel('Theme', { exact: true }).selectOption('circuit');
   await expect(page.locator('[data-notebook] > rect').first()).toHaveAttribute('fill', '#141414');
+  await page.locator('[data-study-id="cache-aside"]').click();
+  await expect(study(page).locator('[data-diagram-icon="streamline-ultimate-color:database-1"] svg').first())
+    .toHaveAttribute('stroke', 'currentColor');
+  await expect(study(page).getByText('Ultimate Colors icons by Streamline')).toHaveCount(0);
   await page.getByLabel('Theme', { exact: true }).selectOption('night');
   expect(await page.evaluate(async () => {
     await document.fonts.ready;

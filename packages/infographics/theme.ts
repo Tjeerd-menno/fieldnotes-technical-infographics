@@ -1,6 +1,7 @@
 export type ThemeName = 'paper' | 'night' | 'blueprint';
 export type ThemeBackground = 'grid' | 'dots' | 'ruled' | 'plain';
 export type ThemeMarker = 'highlight' | 'underline' | 'none';
+export type ThemeIconStyle = 'color' | 'outline';
 export type Theme = {
   paper: string;
   surface: string;
@@ -22,6 +23,8 @@ export type Theme = {
   mono: string;
   /** How `Marker` emphasizes headings: a highlighter stroke behind the text, a thin underline, or nothing. */
   marker?: ThemeMarker;
+  /** `outline` draws the bundled Streamline icons as their Lucide outline twins in theme colors. Defaults to `color`. */
+  iconStyle?: ThemeIconStyle;
   /** Paper pattern drawn under every figure. Defaults to `grid`. */
   background?: ThemeBackground;
   /** Pattern spacing in notebook units. Defaults to `drawing.gridSize`. */
@@ -101,6 +104,7 @@ export const themeStyleTokens = {
 } as const satisfies Partial<Record<keyof Theme, readonly [number, number]>>;
 export const themeBackgrounds = ['grid', 'dots', 'ruled', 'plain'] as const satisfies readonly ThemeBackground[];
 export const themeMarkers = ['highlight', 'underline', 'none'] as const satisfies readonly ThemeMarker[];
+export const themeIconStyles = ['color', 'outline'] as const satisfies readonly ThemeIconStyle[];
 
 export type ThemeColorToken = typeof themeColorTokens[number];
 export type ThemeFontToken = typeof themeFontTokens[number];
@@ -150,6 +154,11 @@ export function parseTheme(value: unknown): Readonly<Theme> {
         throw new TypeError(`marker must be one of ${themeMarkers.join(', ')}`);
       }
       theme.marker = token as ThemeMarker;
+    } else if (key === 'iconStyle') {
+      if (!(themeIconStyles as readonly unknown[]).includes(token)) {
+        throw new TypeError(`iconStyle must be one of ${themeIconStyles.join(', ')}`);
+      }
+      theme.iconStyle = token as ThemeIconStyle;
     } else if (Object.hasOwn(themeStyleTokens, key)) {
       const [min, max] = themeStyleTokens[key as keyof typeof themeStyleTokens];
       if (typeof token !== 'number' || !Number.isFinite(token) || token < min || token > max) {
@@ -158,7 +167,7 @@ export function parseTheme(value: unknown): Readonly<Theme> {
       theme[key as keyof typeof themeStyleTokens] = token;
     } else {
       throw new TypeError(`Unknown theme token "${key}". Use extends, ${[
-        ...themeColorTokens, ...themeFontTokens, 'marker', 'background', ...Object.keys(themeStyleTokens)
+        ...themeColorTokens, ...themeFontTokens, 'marker', 'iconStyle', 'background', ...Object.keys(themeStyleTokens)
       ].join(', ')}`);
     }
   }

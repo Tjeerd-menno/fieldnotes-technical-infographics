@@ -76,6 +76,18 @@ describe('declarative figures', () => {
       .toThrow('steps[0].tone must be one of ink, muted, red, blue, green');
   });
 
+  it('swaps Streamline icons for Lucide twins in an outline theme and drops the visible credit', () => {
+    const spec = parseFigure({ ...content, kind: 'process', steps: [
+      { label: 'Store', caption: 'Save it.', icon: 'streamline-ultimate-color:database-1' }
+    ] });
+    const theme = parseTheme({ iconStyle: 'outline' });
+    const markup = renderToStaticMarkup(createElement(SpecFigure, { spec, theme, staticMode: true }));
+    expect(markup).toContain(`color="${themes.paper.blue}" aria-hidden="true" data-diagram-icon="streamline-ultimate-color:database-1"`);
+    expect(markup).toContain('Lucide icons · ISC License');
+    expect(markup).not.toContain('Ultimate Colors icons by Streamline');
+    expect(() => parseTheme({ iconStyle: 'mono' })).toThrow(/iconStyle must be one of color, outline/);
+  });
+
   it.each([null, 'database', 'https://example.com/image.svg', 'pack:icon:name', '<svg>'])(
     'rejects invalid process icon %s', icon => {
       expect(() => parseFigure({ ...content, kind: 'process', steps: [{ label: 'Read', caption: 'Take a reading.', icon }] }))
