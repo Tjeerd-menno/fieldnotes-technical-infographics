@@ -2,18 +2,18 @@
 
 [Present the example deck](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/slides/) · [Download the PDF handout](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/slides/fieldnotes-async-requests.pdf)
 
-The five-slide example explains asynchronous HTTP requests with an animated icon diagram, an API example, and speaker notes. The deck runs independently and installs the Fieldnotes React library from the pinned GitHub release.
+The five-slide example explains asynchronous HTTP requests with an animated icon diagram, an API example, and speaker notes. The deck stands on its own and installs the Fieldnotes React library from a pinned GitHub release.
 
 ## Run the starter
 
-Copy this directory into your project or run these commands here. Use Node.js 22.22+, 24, or 26 on supported LTS/current lines.
+Copy this directory into your project or run these commands here. Use Node.js 22.22 or later, 24, or 26.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the address printed by Slidev. Use the arrow keys to advance and rewind. On “One request, two paths,” the first advance traces the worker and the second reveals the polling path. Use Slidev’s presenter view for notes.
+Open the address printed by Slidev. Use the arrow keys to advance and rewind. On "One request, two paths," the first advance traces the worker and the second reveals the polling path. Use Slidev's presenter view for notes.
 
 ## Add your own figures
 
@@ -35,7 +35,7 @@ import { DeliveryFigure } from './figures/delivery'
 <ReactFigure :component="DeliveryFigure" :stage="$clicks" />
 ```
 
-Keep React TSX files in `figures/`. The starter’s [Vite configuration](vite.config.ts) excludes that folder from Slidev’s Vue JSX transform, so Vite uses the React JSX settings in [tsconfig.json](tsconfig.json). Omit `:stage` for a complete illustration. To place a single static illustration in a deck without adding React, download a Fieldnotes SVG into Slidev's `public/` directory and reference it as a Markdown image with descriptive alt text. Copy the full SVG to retain icon attribution.
+Keep React TSX files in `figures/`. The starter's [Vite configuration](vite.config.ts) excludes that folder from Slidev's Vue JSX transform, so Vite uses the React JSX settings in [tsconfig.json](tsconfig.json). Omit `:stage` for a complete illustration. To place a single static illustration in a deck without adding React, download a Fieldnotes SVG into Slidev's `public/` directory and reference it as a Markdown image with descriptive alt text. Copy the full SVG to retain icon attribution.
 
 ## Build and export
 
@@ -47,6 +47,6 @@ npm run export -- --with-clicks --output slides-export-clicks.pdf
 npm run export -- --format pptx --with-clicks false
 ```
 
-Serve `dist/` over HTTP for the interactive deck. For a subdirectory, use `npm run build -- --base /your-folder/`. The starter uses hash URLs so individual slides can be shared on a static host. Slidev’s PDF includes the completed slides by default. Use `--with-clicks` to export the intermediate states too. PowerPoint export uses slide images with speaker notes. The live deck preserves motion. [Slidev hosting guide](https://sli.dev/guide/hosting) · [Slidev export guide](https://sli.dev/guide/exporting)
+Serve `dist/` over HTTP for the interactive deck. For a subdirectory, use `npm run build -- --base /your-folder/`. The starter uses hash URLs, so you can link to a single slide on a static host. Slidev's PDF includes the completed slides by default. Use `--with-clicks` to export the intermediate states too. PowerPoint export uses slide images with speaker notes. Only the live deck keeps the motion. [Slidev hosting guide](https://sli.dev/guide/hosting) · [Slidev export guide](https://sli.dev/guide/exporting)
 
 If Chromium is missing, run `npx playwright-chromium install chromium` before exporting.

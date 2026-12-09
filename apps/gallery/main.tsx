@@ -181,8 +181,8 @@ function App() {
           <section aria-labelledby="page-title" className="hero">
             <div className="hero-text">
               <p className="meta">Technical infographics as code</p>
-              <h1 id="page-title">Fieldnotes<br /><em>for complex ideas.</em></h1>
-              <p className="hero-description">An illustrated field guide to technical systems and a toolkit for drawing your own.</p>
+              <h1 id="page-title">Fieldnotes<br /><em>for how systems work.</em></h1>
+              <p className="hero-description">Annotated drawings of how technical systems behave, plus the React and SVG toolkit that drew them.</p>
               <div className="hero-links">
                 <a className="primary-link" href="#gallery">Browse field studies <span aria-hidden="true">↓</span></a>
                 <a href="#author">Start authoring <span aria-hidden="true">↗</span></a>
@@ -197,7 +197,7 @@ function App() {
           <section id="gallery" aria-labelledby="gallery-title">
             <div className="section-head">
               <h2 id="gallery-title">Field studies</h2>
-              <p>Choose an illustration, step through the explanation, or export the finished figure.</p>
+              <p>Pick a study. Step through it, read the transcript, or download the whole figure.</p>
             </div>
             <div className="notebook-layout">
               <nav className="study-index" aria-label="Field study index">

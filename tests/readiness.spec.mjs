@@ -189,7 +189,7 @@ test.describe('agent guidance and trust pages without client JavaScript', () => 
     expect(response.headers().location).toBeUndefined();
     await expect(page.locator('meta[http-equiv="refresh" i]')).toHaveCount(0);
     const content = page.locator('#root main');
-    await expect(content.getByRole('heading', { level: 1 })).toHaveText('Fieldnotes — Technical infographics as code');
+    await expect(content.getByRole('heading', { level: 1 })).toHaveText('Fieldnotes · Technical infographics as code');
     await expect(content.getByRole('heading', { level: 2 })).toHaveText(['Field studies', 'Author a figure']);
     expect((await content.locator('p').allTextContents()).join(' ').length).toBeGreaterThan(500);
     await expect(content.getByRole('link', { name: 'Read the gallery overview in Markdown' })).toBeVisible();
