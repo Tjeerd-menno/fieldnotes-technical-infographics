@@ -159,7 +159,7 @@ One npm package keeps the components and token contracts in sync. The gallery im
 Upload the plugin ZIP, React library tarball, and Slidev starter ZIP to the GitHub draft release. On a compatible Windows 11 host, sign in with `gh auth login` and `codex login` and use PowerShell 7, a current Codex CLI, and Node.js 24 LTS. Run from this checkout, substituting the candidate tag.
 
 ```powershell
-pwsh -NoProfile -File ./scripts/verify-release-windows.ps1 -ReleaseTag v0.4.0
+pwsh -NoProfile -File ./scripts/verify-release-windows.ps1 -ReleaseTag v0.4.1
 ```
 
 The script downloads the three release assets, prints their SHA-256 hashes, and exposes the packaged skill in a fresh project. Codex uses MXC with `workspace-write` to author, type-check, build, and export a new deck. It also runs the Chromium smoke check against the built site, which checks three slides, click reveals, rewind, reduced motion, and the PDF. The script rechecks the generated deck independently and keeps the Codex transcript and deck in the printed temporary directory.
