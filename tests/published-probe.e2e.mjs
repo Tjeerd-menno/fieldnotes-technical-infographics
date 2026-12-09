@@ -9,6 +9,10 @@ const probe = JSON.parse(await readFile(new URL('../examples/read-temperature.js
 
 test('the published manual and click-through slide show the same probe reading', async t => {
   let site = process.env.FIELDNOTES_PROBE_LIVE_URL;
+  if (site) {
+    site = new URL(site);
+    if (!site.pathname.endsWith('/')) site.pathname += '/';
+  }
   if (!site) {
     const repo = process.env.GITHUB_REPOSITORY?.split('/').pop() ?? 'fieldnotes-technical-infographics';
     const base = process.env.FIELDNOTES_SITE_URL ? new URL(process.env.FIELDNOTES_SITE_URL).pathname : '/' + repo + '/';
@@ -20,8 +24,8 @@ test('the published manual and click-through slide show the same probe reading',
   }
 
   const manual = new URL('examples/slidev/temperature-probe/README.md', site);
-  const response = await fetch(manual);
-  assert.equal(response.status, 200);
+  const response = await fetch(manual, { signal: AbortSignal.timeout(15_000) });
+  assert.equal(response.status, 200, manual.href);
   const markdown = await response.text();
   const [first, reading] = probe.steps;
   assert.ok(markdown.includes('2. **' + reading.label + '** — ' + reading.caption));
@@ -32,14 +36,14 @@ test('the published manual and click-through slide show the same probe reading',
   t.after(() => browser.close());
   const page = await browser.newPage({ reducedMotion: 'reduce' });
   const figure = await page.goto(new URL(image[1], manual).href);
-  assert.equal(figure.status(), 200);
+  assert.equal(figure.status(), 200, figure.url());
   const row = page.locator('#step-2');
   await expect(row.getByText(reading.label, { exact: true })).toBeVisible();
   assert.equal((await row.locator('text').last().locator('tspan').allTextContents()).join(' '), reading.caption);
   const artwork = await figure.body();
 
   const deck = await page.goto(new URL('slides/temperature-probe/', site).href);
-  assert.equal(deck.status(), 200);
+  assert.equal(deck.status(), 200, deck.url());
   const frame = page.locator('.slidev-page-1 img:visible');
   for (const [i, step] of [first, reading].entries()) {
     if (i) await page.getByRole('button', { name: 'Go to next slide' }).click();

@@ -4,6 +4,7 @@ dist-azure/
 dist-azure-api/
 exports/
 playwright-report/
+.playwright-cli/
 test-results/
 lib/
 
