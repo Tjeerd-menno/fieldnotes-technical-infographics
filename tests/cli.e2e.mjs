@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -12,7 +12,12 @@ const npm = (args, cwd) => exec(process.execPath, [process.env.npm_execpath, ...
 test('a documentation repository can install, validate, render and diff with the packaged binary', async t => {
   const project = await mkdtemp(join(tmpdir(), 'fieldnotes docs '));
   t.after(() => rm(project, { recursive: true, force: true }));
-  await npm(['pack', '--ignore-scripts', '--pack-destination', project], resolve('.'));
+  const releaseTarball = process.env.FIELDNOTES_PACKAGE_TARBALL;
+  if (releaseTarball) {
+    await copyFile(releaseTarball, join(project, 'fieldnotes.tgz'));
+  } else {
+    await npm(['pack', '--ignore-scripts', '--pack-destination', project], resolve('.'));
+  }
   const [filename] = await readdir(project);
   await writeFile(join(project, 'package.json'), '{"name":"example-docs","private":true}');
   const { version } = JSON.parse(await readFile('node_modules/react/package.json', 'utf8'));

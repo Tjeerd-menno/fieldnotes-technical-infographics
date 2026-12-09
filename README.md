@@ -290,7 +290,7 @@ Keep the meaning in the figure description and adjacent labels. `DiagramIcon` is
 
 ## Install the library independently
 
-Run `npm pack` in this repository. Install the resulting `.tgz` in a separately managed React 19 application. The packed module includes ESM and TypeScript declarations. The package isn't published to npm.
+Once the package is on npm, install it in a React 19 application with `npm install @fieldnotes/infographics`. You can also download the library tarball from the [latest GitHub release](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics/releases/latest) or build it here with `npm ci` and `npm pack`. Install the tarball with `npm install ./fieldnotes-infographics-0.4.1.tgz`, using the actual filename. The package includes ESM and TypeScript declarations.
 
 | Entry point | Use |
 | --- | --- |
@@ -344,6 +344,14 @@ pwsh -NoProfile -File ./scripts/verify-release-windows.ps1 -ReleaseTag v0.4.1
 The script downloads the three release assets, prints their SHA-256 hashes, and exposes the packaged skill in a fresh project. Codex uses MXC with `workspace-write` to author, type-check, build, and export a new deck. It also runs the Chromium smoke check against the built site, which checks three slides, click reveals, rewind, reduced motion, and the PDF. The script rechecks the generated deck independently and keeps the Codex transcript and deck in the printed temporary directory.
 
 Wait for `PASS` before publishing those assets. Run the check again if any asset changes. Run it on a Windows 11 host with MXC available under the device's policy. [Windows MXC guide](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/#guide-windows-mxc) · [Codex Windows compatibility](https://learn.chatgpt.com/docs/windows/windows-sandbox#mxc-compatibility)
+
+### Publish the npm package
+
+For the first npm release, an account with publish access to the `@fieldnotes` scope must create the package. From the reviewed release commit on `main`, run `npm ci`, `npm run test:unit`, and `npm pack`. Set `FIELDNOTES_PACKAGE_TARBALL` to the tarball path and run `npm run test:cli`. Sign in with `npm login`, then publish that tarball with `npm publish ./fieldnotes-infographics-0.4.1.tgz`, using the actual filename. The manifest sets the package's public access and registry.
+
+After the first release, open the package's settings on npm and add a GitHub Actions trusted publisher. Enter `Tjeerd-menno` as the owner, `fieldnotes-technical-infographics` as the repository, and `publish-npm.yml` as the workflow filename. Leave the environment blank and enable **Allow npm publish**. Set up the publisher when the next version is ready and run it within two days to validate the connection. [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+
+For each later release, update the version in `package.json` and `package-lock.json`. Once the version is on `main`, open **Actions → Publish npm package → Run workflow**, select `main`, and enter the exact stable version. The workflow runs unit tests and installs the tarball for the CLI tests before publishing it with OIDC. Check the registry with `npm view @fieldnotes/infographics version`.
 
 ## Visual and dependency references
 
