@@ -57,7 +57,7 @@ export function AuthoringGuides({ openStudy }: { openStudy: (id: string) => void
               <li>Download the React library tarball and install it in a React 19 project. Use the downloaded filename in the command. <a href="https://github.com/Tjeerd-menno/fieldnotes-technical-infographics/releases/latest">Get the latest release</a>.</li>
               <li>Save the example below as a TSX component and render it on a page. Adjust the labels and captions to match your source.</li>
             </ol>
-            <Code label="Install the Fieldnotes tarball">{'npm install ./fieldnotes-infographics-0.4.0.tgz'}</Code>
+            <Code label="Install the Fieldnotes tarball">{'npm install ./fieldnotes-infographics-0.4.1.tgz'}</Code>
             <Code label="Complete process figure example">{`import { SpecFigure } from '@fieldnotes/infographics';
 import { parseFigure } from '@fieldnotes/infographics/core';
 import '@fieldnotes/infographics/fonts.css';
