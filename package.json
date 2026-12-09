@@ -2,6 +2,9 @@
   "name": "@fieldnotes/infographics",
   "version": "0.4.1",
   "type": "module",
+  "bin": {
+    "fieldnotes": "bin/fieldnotes.mjs"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && vite build",
@@ -9,6 +12,11 @@
     "serve": "node scripts/serve-gallery.mjs",
     "test": "playwright test",
     "export": "node scripts/export.mjs",
+    "example:probe": "npm run build:library && node scripts/temperature-probe.mjs",
+    "test:probe": "node --test tests/temperature-probe.e2e.mjs",
+    "test:cli": "node --test tests/cli.e2e.mjs tests/process-diff.e2e.mjs",
+    "review:processes": "node scripts/review-processes.mjs",
+    "test:review": "node --test tests/process-review.e2e.mjs",
     "check": "npm run build && vitest run && playwright test",
     "build:library": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json",
     "test:unit": "vitest run",
@@ -46,6 +54,7 @@
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   },
   "files": [
+    "bin/",
     "lib/"
   ],
   "exports": {

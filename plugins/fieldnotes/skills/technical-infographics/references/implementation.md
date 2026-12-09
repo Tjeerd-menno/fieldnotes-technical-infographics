@@ -2,6 +2,8 @@
 
 ## Locate the renderer
 
+For a process JSON destined for Markdown or Slidev, use the installed Fieldnotes CLI from the documentation repository. Run `npm exec -- fieldnotes validate process.json --json`, correct any reported field, then run `npm exec -- fieldnotes render process.json --out docs/figures/my-process --json`. Use the returned `files` paths to inspect the manual and exercise the slide. Edit the JSON to revise both outputs. The CLI ships in the library tarball built with `npm pack`.
+
 In the Fieldnotes repository, use `packages/infographics` and the figures in `examples/`. In another React 19 project, check its manifest for `@fieldnotes/infographics`. If it needs the library, use a verified project tarball or run `npm ci` and `npm pack` in a separate Fieldnotes checkout, then install the tarball in the target project when dependency changes are in scope. Use the existing project entry point to render the figure. If you have no renderer and cannot add it, deliver the source and identify which renders you could exercise. [Fieldnotes repository and authoring guide](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#author-a-figure)
 
 ## Define and render

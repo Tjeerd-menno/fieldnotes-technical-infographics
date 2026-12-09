@@ -183,7 +183,7 @@ export function Reveal({ step, children }: { step: number; children: ReactNode }
   const parentVisible = useContext(revealContext);
   const reduced = useReducedMotion();
   const visible = staticMode || (parentVisible && stage >= step);
-  if (staticMode) return <g>{children}</g>;
+  if (staticMode) return <g data-reveal-step={step}>{children}</g>;
   return (
     <revealContext.Provider value={visible}>
       <motion.g initial={false} animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : 6 }}

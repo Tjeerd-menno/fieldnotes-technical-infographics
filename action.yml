@@ -1,0 +1,46 @@
+name: Fieldnotes process review
+description: Compare process JSON in a pull request and attach a side-by-side figure report.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7.2.0
+      with:
+        node-version: 24
+        package-manager-cache: false
+    - name: Build the Fieldnotes renderer
+      shell: bash
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        npm ci
+        npm run build:library
+    - name: Compare process snapshots
+      id: review
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: node "$GITHUB_ACTION_PATH/scripts/review-processes.mjs" "$BASE_SHA" "$HEAD_SHA" "$RUNNER_TEMP/fieldnotes-review"
+    - name: Show review summary
+      id: summary
+      if: ${{ !cancelled() && steps.review.outcome != 'skipped' }}
+      shell: bash
+      run: |
+        report="$RUNNER_TEMP/fieldnotes-review"
+        if [[ -f "$report/summary.md" ]]; then cat "$report/summary.md" >> "$GITHUB_STEP_SUMMARY"; fi
+        if [[ -f "$report/fieldnotes-previews.html" ]]; then echo "previews=true" >> "$GITHUB_OUTPUT"; fi
+    - name: Attach the before-and-after figures
+      id: previews
+      if: ${{ !cancelled() && steps.summary.outputs.previews == 'true' }}
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        path: ${{ runner.temp }}/fieldnotes-review/fieldnotes-previews.html
+        archive: false
+        overwrite: true
+        if-no-files-found: error
+    - name: Link to previews
+      if: ${{ !cancelled() && steps.previews.outcome == 'success' }}
+      shell: bash
+      env:
+        PREVIEWS_URL: ${{ steps.previews.outputs.artifact-url }}
+      run: printf '[Download the before-and-after figure previews](%s) and open the HTML file in a browser.\n' "$PREVIEWS_URL" >> "$GITHUB_STEP_SUMMARY"

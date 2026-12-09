@@ -13,17 +13,21 @@ const fontFaces = [
   ['Newsreader', 400, newsreader]
 ] as const;
 
+/** Shared by browser downloads and the CLI's server-rendered SVG. */
+export const embeddedFontCss = fontFaces.map(([family, weight, url]) =>
+  `@font-face{font-family:"${family}";font-weight:${weight};src:url("${url}") format("woff2");}`
+).join('\n');
+export const embeddedFontLicenses = `${caveatLicense}\n${newsreaderLicense}`;
+
 /** Serialize a trusted, complete Fieldnotes SVG with editable text and bundled Latin fonts. */
 export function serializeSvg(svg: SVGSVGElement) {
   const copy = svg.cloneNode(true) as SVGSVGElement;
   copy.removeAttribute('style');
   copy.removeAttribute('data-notebook');
   const style = svg.ownerDocument.createElementNS(svgNS, 'style');
-  style.textContent = fontFaces.map(([family, weight, url]) =>
-    `@font-face{font-family:"${family}";font-weight:${weight};src:url("${url}") format("woff2");}`
-  ).join('\n');
+  style.textContent = embeddedFontCss;
   const metadata = svg.ownerDocument.createElementNS(svgNS, 'metadata');
-  metadata.textContent = `${caveatLicense}\n${newsreaderLicense}`;
+  metadata.textContent = embeddedFontLicenses;
   copy.prepend(style, metadata);
   return new XMLSerializer().serializeToString(copy);
 }
