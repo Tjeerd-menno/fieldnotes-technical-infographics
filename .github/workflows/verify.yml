@@ -33,6 +33,10 @@ jobs:
           npm run check
           npm run build -- --base "/${GITHUB_REPOSITORY#*/}/slides/" --out ../../dist/slides
           npm run export -- --output ../../dist/slides/fieldnotes-async-requests.pdf
+      - name: Publish and check the Pages temperature-probe example
+        run: |
+          node scripts/build-probe-site.mjs dist "/${GITHUB_REPOSITORY#*/}/"
+          node --test tests/published-probe.e2e.mjs
       - run: npx playwright test --config playwright.slidev.config.ts
       - run: npm run test:probe
       - run: npm run test:cli
@@ -119,6 +123,12 @@ jobs:
           npm ci
           npm run build -- --base /slides/ --out ../../dist-azure/slides
           npm run export -- --output ../../dist-azure/slides/fieldnotes-async-requests.pdf
+      - name: Publish and check the Azure temperature-probe example
+        env:
+          FIELDNOTES_READINESS_DIR: dist-azure
+        run: |
+          node scripts/build-probe-site.mjs dist-azure /
+          node --test tests/published-probe.e2e.mjs
       - name: Stage the Azure routing and managed functions
         run: |
           node scripts/stage-azure.mjs

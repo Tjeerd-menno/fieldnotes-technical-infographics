@@ -8,6 +8,7 @@ Fieldnotes by Tjeerd-menno Douma is an illustrated gallery and a React and SVG t
 - [Scroll story](./#scroll) follows an order from its first command to the view it builds.
 - [Authoring guides](./#author) cover process figures, charts, SVG compositions, motion, and export.
 - [Slidev example](./slides/) shows how to embed a figure and reveal it over successive clicks.
+- Read the [temperature-probe manual](./examples/slidev/temperature-probe/README.md), open its [SVG figure](./examples/slidev/temperature-probe/figure.svg), or advance through the [temperature-probe slide](./slides/temperature-probe/).
 
 ## Author a figure
 

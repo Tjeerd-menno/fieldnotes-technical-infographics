@@ -154,6 +154,7 @@ export function downloadFigure(svg: SVGSVGElement) {
 
           <article id="guide-slidev" aria-labelledby="guide-slidev-title">
             <h3 id="guide-slidev-title">Present with Slidev</h3>
+            <p>Read the <a href="./examples/slidev/temperature-probe/README.md">temperature-probe manual</a>, open its <a href="./examples/slidev/temperature-probe/figure.svg">SVG figure</a>, or advance through the <a href="./slides/temperature-probe/">temperature-probe slide</a>.</p>
             <p><a href={slidevDeck}>Open the annotated example deck</a> · <a href={`${slidevDeck}fieldnotes-async-requests.pdf`}>Download the PDF handout</a> · <a href={`${sampleSource}/slidev`}>Get the starter and instructions</a></p>
             <ol>
               <li>Write the talk and speaker notes in <code>slides.md</code>. Compose the technical plate in a Fieldnotes React component.</li>
