@@ -27,7 +27,7 @@ const trustPages = {
     body: `
       <p>The Fieldnotes gallery uses browser local storage to remember the selected paper theme under the key <code>fieldnotes-theme</code>. You can remove this preference by clearing the site’s local storage in your browser. The gallery itself does not include analytics scripts, an account form, or a figure upload service.</p>
       <p>Gallery exports are generated in your browser. When you select SVG, PNG, or HTML, the gallery prepares a local download from the figure already on the page.</p>
-      <p>GitHub Pages hosts the public gallery. GitHub’s <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">General Privacy Statement</a> describes how GitHub handles requests and interactions with its services. Following links to sources or other sites takes you to services governed by their own privacy policies. Reports posted to the <a href="../contact/">public issue tracker</a> can be read by other visitors.</p>`
+      <p>GitHub Pages hosts the gallery on <code>tjeerd-menno.github.io</code>. Azure Static Web Apps hosts the gallery on <code>fieldnotes.tjeerdmenno.net</code>. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a> and the <a href="https://www.microsoft.com/en-us/privacy/privacystatement">Microsoft Privacy Statement</a> for information about those services. Following links to other sites takes you to services governed by their own privacy policies. Reports posted to the <a href="../contact/">public issue tracker</a> can be read by other visitors.</p>`
   }
 };
 
@@ -83,12 +83,24 @@ export function sitePages(): Plugin {
     throw new Error('FIELDNOTES_SITE_URL must be an HTTP(S) site directory URL with a trailing slash.');
   }
   const homepage = site.href;
+  const description = 'A gallery and toolkit for accessible technical infographics with React and SVG.';
+  const preview = {
+    'og:title': 'Fieldnotes — Technical infographics as code',
+    'og:description': description,
+    'og:type': 'website',
+    'og:url': homepage,
+    'og:image': new URL('fieldnotes-preview.png', site).href,
+    'og:image:type': 'image/png',
+    'og:image:width': '1920',
+    'og:image:height': '1040',
+    'og:image:alt': 'Event sourcing diagram showing an order command, accepted events, and the read model rebuilt from the event stream.'
+  };
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     '@id': `${homepage}#fieldnotes`,
     name: 'Fieldnotes',
-    description: 'A gallery and toolkit for accessible technical infographics with React and SVG.',
+    description,
     url: homepage,
     applicationCategory: 'DeveloperApplication',
     keywords: ['technical infographics', 'React and SVG diagrams'],
@@ -112,6 +124,13 @@ export function sitePages(): Plugin {
         { tag: 'link', attrs: { rel: 'canonical', href: homepage }, injectTo: 'head' },
         { tag: 'link', attrs: { rel: 'alternate', type: markdownType, href: './index.md' }, injectTo: 'head' },
         { tag: 'link', attrs: { rel: 'describedby', href: './llms.txt' }, injectTo: 'head' },
+        ...Object.entries(preview).map(([property, content]) => ({
+          tag: 'meta', attrs: { property, content }, injectTo: 'head' as const
+        })),
+        {
+          tag: 'style', injectTo: 'head',
+          children: `.gallery-overview { --body: ${paper.body}; --ink: ${paper.ink}; --blue: ${paper.blue}; }`
+        },
         { tag: 'script', attrs: { type: 'application/ld+json' }, children: JSON.stringify(structuredData), injectTo: 'head' }
       ];
     },
@@ -146,6 +165,12 @@ export function sitePages(): Plugin {
           type: 'asset', fileName: 'sitemap.xml',
           source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`
         });
+        if (site.pathname === '/') {
+          this.emitFile({
+            type: 'asset', fileName: 'robots.txt',
+            source: `User-agent: *\nAllow: /\n\nSitemap: ${homepage}sitemap.xml\n`
+          });
+        }
       }
     }
   };

@@ -1,0 +1,9 @@
+{
+  "platform": { "apiRuntime": "node:22" },
+  "routes": [
+    { "route": "/", "methods": ["GET", "HEAD"], "rewrite": "/api/fieldnotes-home" },
+    { "route": "/index.html", "methods": ["GET", "HEAD"], "rewrite": "/api/fieldnotes-home" }
+  ],
+  "navigationFallback": { "rewrite": "/api/fieldnotes-missing" },
+  "mimeTypes": { ".md": "text/markdown; charset=utf-8" }
+}

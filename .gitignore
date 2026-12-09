@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-azure/
+dist-azure-api/
 exports/
 playwright-report/
 test-results/

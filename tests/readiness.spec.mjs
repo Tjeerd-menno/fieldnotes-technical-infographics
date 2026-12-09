@@ -4,12 +4,13 @@ import { createGalleryServer } from '../scripts/serve-gallery.mjs';
 
 const publicSite = process.env.FIELDNOTES_SITE_URL ?? 'https://tjeerd-menno.github.io/fieldnotes-technical-infographics/';
 const base = new URL(publicSite).pathname;
+const directory = process.env.FIELDNOTES_READINESS_DIR;
 let server;
 let origin;
 let site;
 
 test.beforeAll(async () => {
-  server = createGalleryServer({ base });
+  server = createGalleryServer({ base, directory });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   origin = 'http://127.0.0.1:' + server.address().port;
@@ -131,6 +132,19 @@ test('the homepage exposes Fieldnotes identity and trust pages through HTML and 
   await expect(page.locator('meta[name=keywords]')).toHaveAttribute('content', /technical infographics/);
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', publicSite);
   await expect(page.locator('link[rel=describedby]')).toHaveAttribute('href', './llms.txt');
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'website');
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', publicSite);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Fieldnotes.*Technical infographics/);
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', /event sourcing/i);
+  const imageUrl = await page.locator('meta[property="og:image"]').getAttribute('content');
+  expect(imageUrl).toBe(publicSite + 'fieldnotes-preview.png');
+  const image = await page.request.get(origin + new URL(imageUrl).pathname);
+  expect(image.status()).toBe(200);
+  expect(image.headers()['content-type']).toBe('image/png');
+  const preview = await image.body();
+  expect(preview.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+  await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute('content', String(preview.readUInt32BE(16)));
+  await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute('content', String(preview.readUInt32BE(20)));
   for (const title of ['About', 'Contact', 'Privacy']) {
     await expect(page.getByRole('contentinfo').getByRole('link', { name: title, exact: true }))
       .toHaveAttribute('href', './' + title.toLowerCase() + '/');
@@ -148,10 +162,39 @@ test('the homepage exposes Fieldnotes identity and trust pages through HTML and 
   }, await sitemap.text());
   expect(xml.namespace).toBe('http://www.sitemaps.org/schemas/sitemap/0.9');
   expect(xml.urls).toEqual(['', 'about/', 'contact/', 'privacy/'].map(path => publicSite + path));
+
+  const robots = await page.request.get(site + 'robots.txt');
+  if (base === '/') {
+    expect(robots.status()).toBe(200);
+    expect(await robots.text()).toContain('Sitemap: ' + publicSite + 'sitemap.xml');
+  } else {
+    expect(robots.status()).toBe(404);
+  }
+
+  if (directory) {
+    await expect(page.locator('script[type="module"][src^="/assets/"]')).toHaveCount(1);
+    await expect(page.locator('script:not([src]):not([type="application/ld+json"])')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Play story' })).toBeVisible();
+  }
 });
 
 test.describe('agent guidance and trust pages without client JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+
+  test('the HTML homepage has a complete, readable introduction without a redirect', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 700 });
+    const response = await page.goto(site);
+    expect(response.status()).toBe(200);
+    expect(response.request().redirectedFrom()).toBeNull();
+    expect(response.headers().location).toBeUndefined();
+    await expect(page.locator('meta[http-equiv="refresh" i]')).toHaveCount(0);
+    const content = page.locator('#root main');
+    await expect(content.getByRole('heading', { level: 1 })).toHaveText('Fieldnotes — Technical infographics as code');
+    await expect(content.getByRole('heading', { level: 2 })).toHaveText(['Field studies', 'Author a figure']);
+    expect((await content.locator('p').allTextContents()).join(' ').length).toBeGreaterThan(500);
+    await expect(content.getByRole('link', { name: 'Read the gallery overview in Markdown' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  });
 
   test('the guide follows the llms.txt structure and provides working internal links', async ({ page }) => {
     await page.goto(site);

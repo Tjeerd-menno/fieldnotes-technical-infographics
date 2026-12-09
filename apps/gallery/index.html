@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" prefix="og: https://ogp.me/ns#">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,15 +9,25 @@
     <title>Fieldnotes — Technical infographics as code | Tjeerd-menno Douma</title>
   </head>
   <body>
-    <div id="root"></div>
-    <noscript>
-      <main>
+    <div id="root">
+      <main class="gallery-overview">
         <h1>Fieldnotes — Technical infographics as code</h1>
-        <p>Explore technical systems through illustrated studies or make accessible React and SVG diagrams with Tjeerd-menno Douma’s Fieldnotes toolkit. Enable JavaScript for the interactive gallery and figure exports.</p>
-        <p><a href="./index.md">Read the gallery overview in Markdown</a> · <a href="./llms.txt">Agent guide</a></p>
-        <p><a href="./about/">About</a> · <a href="./contact/">Contact</a> · <a href="./privacy/">Privacy</a></p>
+        <p>Fieldnotes is an illustrated gallery and a toolkit by Tjeerd-menno Douma for explaining technical systems. The toolkit uses React and SVG to create accessible, editable figures for engineering documentation and presentations.</p>
+        <section>
+          <h2>Field studies</h2>
+          <p>See how event sourcing rebuilds an order view from recorded events, how a cache-aside read finds or loads data, and how asynchronous request delivery separates acknowledgment from completion. In the interactive gallery, each study has a text transcript, optional step-by-step playback, and a complete figure that can be exported as SVG, PNG, or standalone HTML.</p>
+          <p><a href="./index.md">Read the gallery overview in Markdown</a></p>
+        </section>
+        <section>
+          <h2>Author a figure</h2>
+          <p>Use a process or bar specification for structured input, or compose a custom SVG story for an architecture diagram or comparison. Keep the complete figure available for export and use stages to reveal the steps that need explanation. The Slidev starter shows how to embed a figure in a presentation and advance it with clicks.</p>
+          <p><a href="https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#author-a-figure">Read the authoring guide</a> · <a href="./llms.txt">Agent guide</a></p>
+        </section>
+        <nav aria-label="Project information">
+          <a href="./about/">About</a> · <a href="./contact/">Contact</a> · <a href="./privacy/">Privacy</a>
+        </nav>
       </main>
-    </noscript>
+    </div>
     <script type="module" src="./main.tsx"></script>
   </body>
 </html>

@@ -44,6 +44,18 @@ The requests should return Markdown with HTTP 200, HTML with HTTP 200, and Markd
 
 For a deployment on a host that runs Node, set `FIELDNOTES_SITE_URL` to the final public URL, including its trailing slash, for both build and runtime. A URL ending at the hostname serves Fieldnotes at the origin root. The server defaults to `127.0.0.1:4174` and accepts `HOST` and `PORT`. If you deploy the Slidev example on the same host, build it into `dist/slides` with the public gallery path followed by `slides/` as its base. Review the privacy page for the chosen host and retest the public URL through its HTTPS proxy.
 
+### Azure Static Web Apps
+
+The [verification workflow](.github/workflows/verify.yml) publishes [fieldnotes.tjeerdmenno.net](https://fieldnotes.tjeerdmenno.net/) after successful verification of a push to `main`. The Azure job uses `AZURE_STATIC_WEB_APPS_API_TOKEN` from the `azure-static-web-apps` GitHub environment and checks the public HTML, Markdown, and missing-page responses after deployment. GitHub Pages has its own deployment job and continues to use the default project URL.
+
+For a manual Azure deployment, set `FIELDNOTES_SITE_URL=https://fieldnotes.tjeerdmenno.net/` and run `npm exec vite -- build --mode azure` to build the hosted gallery in `dist-azure`. Build the Slidev example into `dist-azure/slides` with base `/slides/` and export its PDF into the same directory. Run `node scripts/stage-azure.mjs` to add the Azure routing file and copy the negotiated documents and managed functions to `dist-azure-api`. Install the function dependencies with `npm ci --prefix dist-azure-api --omit=dev`. Supply the Azure deployment token through `SWA_CLI_DEPLOYMENT_TOKEN` and run the upload command.
+
+```sh
+npx --yes --package @azure/static-web-apps-cli@2.1.0 swa deploy ./dist-azure --api-location ./dist-azure-api --api-language node --api-version 22 --env production
+```
+
+Azure routes the homepage and unmatched paths to the managed functions. Run `node scripts/verify-azure-deployment.mjs` after the upload to check the deployed responses.
+
 ## Author a figure
 
 Start with a source-backed point the reader should understand. Choose a composition that makes the relationship visible, then make the complete figure before applying animation. Use stage captions to explain what changes.

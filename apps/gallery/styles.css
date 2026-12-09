@@ -6,6 +6,17 @@ a { color: var(--blue); text-underline-offset: 0.21em; }
 :is(a, button, select, [tabindex]):focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 [hidden] { display: none !important; }
 
+.gallery-overview {
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: clamp(24px, 5vw, 48px);
+  font: 400 19px/1.55 var(--body);
+  color: var(--ink);
+}
+.gallery-overview h1 { line-height: 1.15; }
+.gallery-overview :is(section, nav) { margin-top: 1.4em; }
+.gallery-overview p { margin-top: .55em; }
+
 .app {
   color: var(--ink);
   background: var(--paper);
