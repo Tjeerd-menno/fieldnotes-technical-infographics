@@ -9,15 +9,15 @@ const trustPages = {
     title: 'About Fieldnotes',
     description: 'Learn who maintains Fieldnotes and how the technical infographic gallery and toolkit work.',
     body: `
-      <p>Fieldnotes is a technical infographic gallery and authoring toolkit maintained by <a href="https://github.com/Tjeerd-menno">Tjeerd-menno Douma</a>. It uses React and SVG to explain how technical systems work through illustrated, annotated figures.</p>
-      <p>The gallery includes worked examples such as event sourcing, cache-aside reads, and asynchronous request delivery. Each study has a text transcript. Readers can move through the explanation one step at a time or download the complete figure as SVG, PNG, or standalone HTML.</p>
-      <p>The <a href="${repository}#author-a-figure">authoring guide</a> explains how to build a figure from structured data or compose a custom SVG story. The <a href="${repository}">public repository</a> contains the source, examples, and verification workflow. Read the example’s source notes before reusing a figure as a reference for your own system.</p>`
+      <p>Fieldnotes is a technical infographic gallery and authoring toolkit maintained by <a href="https://github.com/Tjeerd-menno">Tjeerd-menno Douma</a>. It draws annotated figures in React and SVG to explain how technical systems work.</p>
+      <p>The gallery has worked examples of event sourcing, cache-aside reads, asynchronous request delivery and more. Each study has a text transcript. Readers can move through the explanation one step at a time or download the complete figure as SVG, PNG, or standalone HTML.</p>
+      <p>The <a href="${repository}#author-a-figure">authoring guide</a> explains how to build a figure from structured data or compose a custom SVG story. The <a href="${repository}">public repository</a> contains the source, examples, and verification workflow. Read the example's source notes before reusing a figure as a reference for your own system.</p>`
   },
   contact: {
     title: 'Contact Fieldnotes',
     description: 'Find the public issue tracker for Fieldnotes feedback, corrections, and bug reports.',
     body: `
-      <p>Use the <a href="${repository}/issues">Fieldnotes GitHub issue tracker</a> to ask about the toolkit, report a gallery problem, request an improvement, or flag an unclear explanation. Search existing issues first so related reports and answers stay together.</p>
+      <p>Use the <a href="${repository}/issues">Fieldnotes GitHub issue tracker</a> to ask about the toolkit, report a gallery problem, request an improvement, or flag an unclear explanation. Search existing issues first so related reports and answers end up in one place.</p>
       <p>For a figure correction, include its title, the caption or label in question, and a source that supports the correction. For a rendering or export problem, include your browser or toolkit version, the steps to reproduce it, and the export format you selected. A small example with synthetic data helps when the original material is sensitive.</p>
       <p>Issues and attachments are public. Keep personal information, credentials, and private diagrams out of reports. The <a href="../privacy/">privacy page</a> explains how GitHub handles interactions with the repository and how the gallery stores your theme choice.</p>`
   },
@@ -25,7 +25,7 @@ const trustPages = {
     title: 'Fieldnotes privacy',
     description: 'How the Fieldnotes gallery handles theme settings, downloads, hosting, and external links.',
     body: `
-      <p>The Fieldnotes gallery uses browser local storage to remember the selected paper theme under the key <code>fieldnotes-theme</code>. You can remove this preference by clearing the site’s local storage in your browser. The gallery itself does not include analytics scripts, an account form, or a figure upload service.</p>
+      <p>The Fieldnotes gallery uses browser local storage to remember the selected paper theme under the key <code>fieldnotes-theme</code>. You can remove this preference by clearing the site's local storage in your browser. The gallery itself does not include analytics scripts, an account form, or a figure upload service.</p>
       <p>Gallery exports are generated in your browser. When you select SVG, PNG, or HTML, the gallery prepares a local download from the figure already on the page.</p>
       <p>GitHub Pages hosts the gallery on <code>tjeerd-menno.github.io</code>. Azure Static Web Apps hosts the gallery on <code>fieldnotes.tjeerdmenno.net</code>. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a> and the <a href="https://www.microsoft.com/en-us/privacy/privacystatement">Microsoft Privacy Statement</a> for information about those services. Following links to other sites takes you to services governed by their own privacy policies. Reports posted to the <a href="../contact/">public issue tracker</a> can be read by other visitors.</p>`
   }
@@ -85,7 +85,7 @@ export function sitePages(): Plugin {
   const homepage = site.href;
   const description = 'A gallery and toolkit for accessible technical infographics with React and SVG.';
   const preview = {
-    'og:title': 'Fieldnotes — Technical infographics as code',
+    'og:title': 'Fieldnotes · Technical infographics as code',
     'og:description': description,
     'og:type': 'website',
     'og:url': homepage,
@@ -144,19 +144,19 @@ export function sitePages(): Plugin {
           });
         }
 
-        const message = 'The requested page could not be found. Its address may have changed.';
+        const message = 'Nothing lives at this address. The page may have moved.';
         const recoveryLink = `${site.pathname}llms.txt`;
         this.emitFile({
           type: 'asset', fileName: '404.html',
           source: documentPage({
-            title: '404 — Page not found',
+            title: '404 · Page not found',
             description: message,
             body: `<p>${message}</p><p><a href="${recoveryLink}">Read the Fieldnotes documentation index</a> to find the gallery and authoring guides.</p>`
           }, '', site.pathname)
         });
         this.emitFile({
           type: 'asset', fileName: '404.md',
-          source: `# 404 — Page not found\n\n${message}\n\n[Read the Fieldnotes documentation index](${recoveryLink}) to find the gallery and authoring guides.\n`
+          source: `# 404 · Page not found\n\n${message}\n\n[Read the Fieldnotes documentation index](${recoveryLink}) to find the gallery and authoring guides.\n`
         });
 
         const locations = ['', ...Object.keys(trustPages).map(path => `${path}/`)];

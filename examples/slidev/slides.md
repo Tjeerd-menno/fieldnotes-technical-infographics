@@ -28,7 +28,7 @@ drawings:
     <p class="receipt-location">↳ /operations/42</p>
   </div>
 </div>
-<footer class="folio"><span>Asynchronous request–reply</span><span>01 / 05</span></footer>
+<footer class="folio"><span>Asynchronous request-reply</span><span>01 / 05</span></footer>
 
 <!--
 Use a report export as the running example. The client can leave after receiving a receipt and check the same operation later. RFC 9110 §15.3.3 defines what HTTP 202 tells that client.
@@ -81,7 +81,7 @@ class: paper
 <footer class="folio"><span>Illustrative API contract</span><span>03 / 05</span></footer>
 
 <!--
-The paths, operation ID, field name, and five-second delay are examples for this deck. The contract is inspired by the Azure Architecture Center’s asynchronous request-reply pattern.
+The paths, operation ID, field name, and five-second delay are examples for this deck. The contract is inspired by the Azure Architecture Center's asynchronous request-reply pattern.
 -->
 
 ---
@@ -127,10 +127,10 @@ class: cover closing
 </dl>
 
 <footer class="folio">
-  <span><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3">HTTP 202</a> · <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply">Asynchronous request–reply pattern</a></span>
+  <span><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3">HTTP 202</a> · <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply">Asynchronous request-reply pattern</a></span>
   <span>05 / 05</span>
 </footer>
 
 <!--
-Use the three questions to review one endpoint from the audience’s own system.
+Use the three questions to review one endpoint from the audience's own system.
 -->

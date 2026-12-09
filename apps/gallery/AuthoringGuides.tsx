@@ -28,7 +28,7 @@ const agentPrompts = [
   },
   {
     title: 'Review and refine an existing figure',
-    request: 'Review src/figures/snapshot-recovery.tsx against docs/recovery.md. Improve labels and spacing using the project’s theme, and check that the text alternative explains each outcome. Exercise the figure at mobile width and export SVG and PNG. Report which checks you ran and what changed.'
+    request: 'Review src/figures/snapshot-recovery.tsx against docs/recovery.md. Improve labels and spacing using the project\'s theme, and check that the text alternative explains each outcome. Exercise the figure at mobile width and export SVG and PNG. Report which checks you ran and what changed.'
   },
   {
     title: 'Create a Slidev presentation',
@@ -45,7 +45,7 @@ export function AuthoringGuides({ openStudy }: { openStudy: (id: string) => void
     <section id="author" aria-labelledby="author-title">
       <div className="section-head">
         <h2 id="author-title">Authoring guides</h2>
-        <p>Start with structured data, add your own illustrations, and give readers a story they can step through.</p>
+        <p>Short recipes with code you can paste. The first one gets a figure on screen in two steps.</p>
       </div>
       <div className="guide-layout">
         <nav className="guide-index" aria-label="Authoring guide contents">
@@ -151,16 +151,16 @@ export function Player({ story }: { story: Story }) {
     <p>{story.steps[player.stage]}</p>
   </>;
 }`}</Code>
-            <p>For custom Motion effects, read <code>stage</code> and <code>staticMode</code> from <code>useSketch</code> inside <code>Graphic</code>. Use Motion’s <code>useReducedMotion</code> to show the settled geometry at the current stage.</p>
+            <p>For custom Motion effects, read <code>stage</code> and <code>staticMode</code> from <code>useSketch</code> inside <code>Graphic</code>. Use Motion's <code>useReducedMotion</code> to show the settled geometry at the current stage.</p>
             <p><a href="#gallery" onClick={() => openStudy('snapshot-recovery')}>Try the Snapshot recovery timeline ↑</a> · <a href={`${sampleSource}/snapshot-recovery.tsx`}>Read its source</a></p>
           </article>
 
           <article id="guide-export" aria-labelledby="guide-export-title">
             <h3 id="guide-export-title">Export a figure</h3>
-            <p>In the gallery, use the format buttons above the illustration. Each download captures the complete figure even while you’re viewing an earlier step.</p>
+            <p>In the gallery, use the format buttons above the illustration. Each download captures the complete figure even while you're viewing an earlier step.</p>
             <dl>
               <dt>SVG</dt><dd>Use for editable geometry and selectable text.</dd>
-              <dt>PNG</dt><dd>Use for a raster image at twice the figure’s logical resolution.</dd>
+              <dt>PNG</dt><dd>Use for a raster image at twice the figure's logical resolution.</dd>
               <dt>HTML</dt><dd>Use for a standalone reading copy with embedded artwork and fonts.</dd>
             </dl>
             <p>In your own app, render a complete <code>StoryFigure</code> or <code>SpecFigure</code> with <code>staticMode</code>. Pass its root SVG element to the export helper from a browser event handler.</p>
@@ -178,16 +178,16 @@ export function downloadFigure(svg: SVGSVGElement) {
             <p><a href={slidevDeck}>Open the annotated example deck</a> · <a href={`${slidevDeck}fieldnotes-async-requests.pdf`}>Download the PDF handout</a> · <a href={`${sampleSource}/slidev`}>Get the starter and instructions</a></p>
             <ol>
               <li>Write the talk and speaker notes in <code>slides.md</code>. Compose the technical plate in a Fieldnotes React component.</li>
-              <li>Embed it with <code>ReactFigure.vue</code>. Pass <code>$clicks</code> as the stage and set the slide’s <code>clicks</code> count to the final stage index.</li>
+              <li>Embed it with <code>ReactFigure.vue</code>. Pass <code>$clicks</code> as the stage and set the slide's <code>clicks</code> count to the final stage index.</li>
               <li>Advance and rewind in presenter view, then run <code>npm run export</code> for a PDF of the complete slides. Add <code>-- --with-clicks</code> to include each intermediate state.</li>
             </ol>
-            <p>For a static slide you can also use an exported SVG as a Markdown image with descriptive alt text.</p>
+            <p>For a static slide, an exported SVG in a Markdown image with descriptive alt text is enough.</p>
             <p><a href="#guide-windows-mxc">Run Codex with Windows MXC</a> if the default sandbox reports a package-identity error.</p>
           </article>
 
           <article id="guide-windows-mxc" aria-labelledby="guide-windows-mxc-title">
             <h3 id="guide-windows-mxc-title">Run Codex with Windows MXC</h3>
-            <p>If Codex CLI reports <code>registered Core process has no package identity</code>, launch it from your project in PowerShell with the Microsoft Execution Containers (MXC) backend. This selects MXC for the new session and keeps the <code>workspace-write</code> sandbox active.</p>
+            <p>If Codex CLI reports <code>registered Core process has no package identity</code>, launch it from your project in PowerShell with the Microsoft Execution Containers (MXC) backend. That picks MXC for the new session and keeps the <code>workspace-write</code> sandbox on.</p>
             <Code label="Start sandboxed Codex with MXC">{'codex -c windows.sandbox=mxc --sandbox workspace-write'}</Code>
             <p>The automated test piped its prompt on standard input in the extracted Slidev starter.</p>
             <Code label="Exact MXC verification command">{'codex -c windows.sandbox=mxc -a never exec --ephemeral --skip-git-repo-check -s workspace-write --color never --json -'}</Code>

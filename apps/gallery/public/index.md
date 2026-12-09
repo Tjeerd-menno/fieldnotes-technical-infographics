@@ -1,4 +1,4 @@
-# Fieldnotes — Technical infographics as code
+# Fieldnotes · Technical infographics as code
 
 Fieldnotes by Tjeerd-menno Douma is an illustrated gallery and a React and SVG toolkit for explaining technical systems. The gallery lets you choose a study, read its transcript, step through an explanation, and export the complete figure as SVG, PNG, or standalone HTML.
 
