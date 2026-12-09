@@ -110,7 +110,7 @@ export function ProbeFigure() {
 
           <article id="guide-themes" aria-labelledby="guide-themes-title">
             <h3 id="guide-themes-title">Make a custom theme</h3>
-            <p>Start from a built-in theme and override the colors, fonts, paper, or line style you want to change. Choose <strong>Dusk (custom)</strong> or <strong>Drafting (custom)</strong> in the Paper menu above to see an example applied to every study.</p>
+            <p>Start from a built-in theme and override the colors, fonts, paper, or line style you want to change. Choose <strong>Dusk</strong>, <strong>Drafting</strong> or <strong>Circuit</strong> (custom) in the Paper menu above to see an example applied to every study.</p>
             <Code label="A custom theme file">{`{
   "extends": "night",
   "paper": "#1c1f2e",
@@ -120,11 +120,11 @@ export function ProbeFigure() {
   "roughness": 0.4
 }`}</Code>
             <p>A theme can set <code>paper</code>, <code>surface</code>, <code>ink</code>, <code>muted</code>, <code>grid</code>, <code>rule</code>, the <code>red</code>, <code>blue</code> and <code>green</code> accents, the <code>highlight</code> marker, four washes, and the <code>heading</code>, <code>body</code>, <code>ui</code> and <code>mono</code> font stacks. Colors are hex values. Unknown keys are rejected.</p>
-            <p>For the paper, set <code>background</code> to <code>grid</code>, <code>dots</code>, <code>ruled</code> or <code>plain</code>, and <code>gridSize</code> for its spacing. For lines, <code>strokeWidth</code> sets the weight, <code>roughness</code> the pencil wobble (0 draws straight lines), and <code>hatchGap</code> the hatch spacing. Icons drawn with <code>currentColor</code> follow the theme’s ink. The bundled Streamline icons keep their own colors.</p>
+            <p>For the paper, set <code>background</code> to <code>grid</code>, <code>dots</code>, <code>ruled</code> or <code>plain</code>, and <code>gridSize</code> for its spacing. For lines, <code>strokeWidth</code> sets the weight, <code>roughness</code> the pencil wobble (0 draws straight lines), <code>hatchGap</code> the hatch spacing, and <code>cornerRadius</code> rounds cards. With a wider font, lower <code>headingScale</code> or <code>bodyScale</code> until labels fit. Icons drawn with <code>currentColor</code> follow the theme’s ink. The bundled Streamline icons keep their own colors.</p>
             <Code label="Check a theme and render with it">{`npm exec -- fieldnotes theme brand.json
 npm exec -- fieldnotes render release.json --theme brand.json`}</Code>
             <p>The check measures every text color against the backgrounds it appears on and fails below 4.5:1. In React, pass the JSON through <code>parseTheme</code> and give the result to a figure’s <code>theme</code> prop. Exports embed Caveat and Newsreader only, so other fonts render where they’re installed.</p>
-            <p><a href={`${sampleSource}/themes/dusk.json`}>Read the Dusk theme</a> · <a href={`${sampleSource}/themes/drafting.json`}>Read the Drafting theme</a></p>
+            <p><a href={`${sampleSource}/themes/dusk.json`}>Read the Dusk theme</a> · <a href={`${sampleSource}/themes/drafting.json`}>Read the Drafting theme</a> · <a href={`${sampleSource}/themes/circuit.json`}>Read the Circuit theme</a></p>
           </article>
 
           <article id="guide-motion" aria-labelledby="guide-motion-title">

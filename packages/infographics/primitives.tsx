@@ -117,11 +117,18 @@ export function SketchShape(props: ShapeProps) {
       fixedDecimalPlaceDigits: 2, preserveVertices: kind === 'path'
     };
     if (path !== undefined) return generator.toPaths(generator.path(path, options));
+    const radius = Math.min(theme.cornerRadius ?? 0, Math.abs(w) / 2, Math.abs(h) / 2);
+    if (kind === 'rect' && radius > 0) {
+      const [r, right, bottom] = [radius, x + w, y + h];
+      const rounded = `M${x + r} ${y}H${right - r}Q${right} ${y} ${right} ${y + r}V${bottom - r}` +
+        `Q${right} ${bottom} ${right - r} ${bottom}H${x + r}Q${x} ${bottom} ${x} ${bottom - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
+      return generator.toPaths(generator.path(rounded, options));
+    }
     const shape = kind === 'rect'
       ? generator.rectangle(x, y, w, h, options)
       : generator.ellipse(x, y, w, h, options);
     return generator.toPaths(shape);
-  }, [kind, path, x, y, w, h, seed, stroke, fill, strokeWidth, roughness, fillStyle, hachureGap]);
+  }, [kind, path, x, y, w, h, seed, stroke, fill, strokeWidth, roughness, fillStyle, hachureGap, theme.cornerRadius]);
 
   return (
     <g aria-hidden="true">
@@ -147,7 +154,8 @@ type LabelProps = {
 export function Label({ x, y, children, size = typographySizes.body, hand, color, anchor = 'start', weight = 400 }: LabelProps) {
   const { theme } = useSketch();
   return (
-    <text x={x} y={y} fontFamily={hand ? theme.heading : theme.body} fontSize={size}
+    <text x={x} y={y} fontFamily={hand ? theme.heading : theme.body}
+      fontSize={size * ((hand ? theme.headingScale : theme.bodyScale) ?? 1)}
       fontWeight={weight} fill={color ?? theme.ink} textAnchor={anchor}>
       {children}
     </text>

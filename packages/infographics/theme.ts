@@ -29,6 +29,12 @@ export type Theme = {
   roughness?: number;
   /** Spacing between hatch lines. Defaults to `drawing.hatchGap`. */
   hatchGap?: number;
+  /** Corner radius for sketched rectangles such as cards. Defaults to 0. */
+  cornerRadius?: number;
+  /** Size multiplier for `heading` text, so a wider font than Caveat still fits the layout. */
+  headingScale?: number;
+  /** Size multiplier for `body` text, so a wider font than Newsreader still fits the layout. */
+  bodyScale?: number;
 };
 
 export const typography = {
@@ -87,7 +93,8 @@ export const themeFontTokens = ['heading', 'body', 'ui', 'mono'] as const satisf
 
 /** Line and paper style tokens, with their allowed ranges. */
 export const themeStyleTokens = {
-  gridSize: [8, 64], strokeWidth: [0.5, 4], roughness: [0, 3], hatchGap: [3, 24]
+  gridSize: [8, 64], strokeWidth: [0.5, 4], roughness: [0, 3], hatchGap: [3, 24], cornerRadius: [0, 32],
+  headingScale: [0.5, 1.5], bodyScale: [0.5, 1.5]
 } as const satisfies Partial<Record<keyof Theme, readonly [number, number]>>;
 export const themeBackgrounds = ['grid', 'dots', 'ruled', 'plain'] as const satisfies readonly ThemeBackground[];
 

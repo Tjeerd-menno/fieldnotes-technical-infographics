@@ -6,6 +6,7 @@ import {
 } from '../../packages/infographics';
 import dusk from '../../examples/themes/dusk.json';
 import drafting from '../../examples/themes/drafting.json';
+import circuit from '../../examples/themes/circuit.json';
 import { exportGraphic, type ExportFormat } from '../../packages/infographics/export';
 import { stories, type GalleryStory } from '../../examples/stories';
 import { AuthoringGuides } from './AuthoringGuides';
@@ -21,7 +22,8 @@ const galleryThemes: Record<string, { label: string; theme: Theme }> = {
   night: { label: 'Night ink', theme: themes.night },
   blueprint: { label: 'Blueprint', theme: themes.blueprint },
   dusk: { label: 'Dusk (custom)', theme: parseTheme(dusk) },
-  drafting: { label: 'Drafting (custom)', theme: parseTheme(drafting) }
+  drafting: { label: 'Drafting (custom)', theme: parseTheme(drafting) },
+  circuit: { label: 'Circuit (custom)', theme: parseTheme(circuit) }
 };
 const isGalleryTheme = (value: unknown): value is string =>
   typeof value === 'string' && Object.hasOwn(galleryThemes, value);

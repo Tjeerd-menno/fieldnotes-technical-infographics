@@ -197,7 +197,7 @@ Use Caveat for handwriting and Newsreader for prose. `themes` provides Warm pape
 
 ### Make a custom theme
 
-A custom theme starts from a built-in theme and overrides its colors, fonts, paper pattern, or line style. Save it as JSON so the CLI, a React app, and an agent can share it. The gallery offers two examples next to the built-in themes: [Dusk](examples/themes/dusk.json) recolors Night ink on dotted paper, and [Drafting](examples/themes/drafting.json) draws Blueprint with clean, straight lines on ruled paper.
+A custom theme starts from a built-in theme and overrides its colors, fonts, paper pattern, or line style. Save it as JSON so the CLI, a React app, and an agent can share it. The gallery offers three examples next to the built-in themes: [Dusk](examples/themes/dusk.json) recolors Night ink on dotted paper, [Drafting](examples/themes/drafting.json) draws Blueprint with clean, straight lines on ruled paper, and [Circuit](examples/themes/circuit.json) sets crisp lines, rounded cards and sans-serif type on near-black dotted paper.
 
 ```json
 {
@@ -220,10 +220,12 @@ A custom theme starts from a built-in theme and overrides its colors, fonts, pap
 | `heading`, `body`, `ui`, `mono` | Font stacks for handwriting, prose, controls, and metadata |
 | `background`, `gridSize` | Paper pattern (`grid`, `dots`, `ruled`, or `plain`) and its spacing, 8 to 64 |
 | `strokeWidth`, `roughness`, `hatchGap` | Line weight (0.5 to 4), pencil wobble (0 for ruler-straight lines, up to 3), and hatch spacing (3 to 24) |
+| `cornerRadius` | Rounded corners on sketched rectangles such as cards, 0 to 32 |
+| `headingScale`, `bodyScale` | Text size multipliers from 0.5 to 1.5, for fonts wider or narrower than Caveat and Newsreader |
 
 `extends` is `paper`, `night`, or `blueprint` and defaults to `paper`. Colors are `#rgb` or `#rrggbb` hex values. Unknown keys fail validation, so a typo such as `mutd` doesn't silently fall back to the base.
 
-Line style applies to every sketched mark. A shape drawn with its own `strokeWidth` or `roughness` scales by the same ratio as the theme default, so `"roughness": 0` straightens a figure's hand-drawn emphasis too. Text sizes and figure geometry stay the same in every theme. Layout leaves room for Caveat and Newsreader, so check labels when you switch to a wider font. Exports embed only those two fonts, so another font renders only where it's installed.
+Line style applies to every sketched mark. A shape drawn with its own `strokeWidth` or `roughness` scales by the same ratio as the theme default, so `"roughness": 0` straightens a figure's hand-drawn emphasis too. Figure geometry stays the same in every theme. Layout leaves room for Caveat and Newsreader, so when you switch to a wider font, lower `headingScale` or `bodyScale` until labels fit. Circuit uses 0.74 and 0.9 for a system sans-serif. Exports embed only those two fonts, so another font renders only where it's installed.
 
 Icons follow the theme through `currentColor`: a custom pack drawn that way takes the theme's `ink`, or the `color` you pass. The bundled Streamline icons are full-color artwork and keep their own colors. Icon packs are React components, so you register them with `iconPacks` in code rather than in theme JSON.
 

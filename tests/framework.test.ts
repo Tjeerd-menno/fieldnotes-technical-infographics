@@ -145,11 +145,23 @@ describe('custom themes', () => {
     expect(draw({ background: 'dots', gridSize: 20 })).toMatch(/<pattern[^>]+width="20"[^>]*><circle/);
     expect(draw({ background: 'ruled', gridSize: 30 })).toContain('<path d="M0 29.5H30"');
     expect(draw({ background: 'plain' })).not.toContain('<pattern');
+    expect(draw({ headingScale: 0.5 })).toContain('font-size="15"');
+    expect(draw({ bodyScale: 0.5 })).not.toBe(draw({}));
     expect(draw({ strokeWidth: 3.3 })).toContain('stroke-width="3.3"');
     expect(draw({ strokeWidth: 3.3 })).not.toContain('stroke-width="1.65"');
     const clean = draw({ roughness: 0 });
     expect(clean).not.toBe(draw({}));
     expect(draw({ roughness: 0 })).toBe(clean);
+  });
+
+  it('rounds sketched rectangles', () => {
+    const card = (cornerRadius?: number) => renderToStaticMarkup(createElement(Notebook, {
+      title: 'Card', description: 'A card.', theme: parseTheme(cornerRadius === undefined ? {} : { cornerRadius, roughness: 0 }),
+      children: createElement(SketchShape, { kind: 'rect', seed: 4, x: 10, y: 10, w: 100, h: 40 })
+    }));
+    expect(card(12)).not.toBe(card(0));
+    expect(card(0)).toBe(card(0));
+    expect(() => parseTheme({ cornerRadius: 40 })).toThrow(/cornerRadius must be a number from 0 to 32/);
   });
 
   it('renders a structured figure with custom tokens', () => {

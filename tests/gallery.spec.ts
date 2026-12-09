@@ -42,6 +42,8 @@ test('offline gallery, nine studies, keyboard navigation and a persisted theme',
   await expect(page.locator('[data-notebook] pattern circle').first()).toBeAttached();
   await page.getByLabel('Theme', { exact: true }).selectOption('drafting');
   await expect(page.locator('[data-notebook] pattern').first()).toHaveAttribute('width', '32');
+  await page.getByLabel('Theme', { exact: true }).selectOption('circuit');
+  await expect(page.locator('[data-notebook] > rect').first()).toHaveAttribute('fill', '#141414');
   await page.getByLabel('Theme', { exact: true }).selectOption('night');
   expect(await page.evaluate(async () => {
     await document.fonts.ready;
