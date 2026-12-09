@@ -73,7 +73,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const base = process.env.FIELDNOTES_SITE_URL ? new URL(process.env.FIELDNOTES_SITE_URL).pathname : projectPath;
   const port = Number(process.env.PORT ?? 4174);
   const host = process.env.HOST ?? '127.0.0.1';
-  createGalleryServer({ base }).listen(port, host, () => {
+  createGalleryServer({ base, directory: process.env.FIELDNOTES_READINESS_DIR }).listen(port, host, () => {
     console.log('Serving Fieldnotes at http://' + host + ':' + port + base);
   });
 }
