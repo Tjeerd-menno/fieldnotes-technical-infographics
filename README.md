@@ -227,7 +227,7 @@ A custom theme starts from a built-in theme and overrides its colors, fonts, pap
 
 Line style applies to every sketched mark. A shape drawn with its own `strokeWidth` or `roughness` scales by the same ratio as the theme default, so `"roughness": 0` straightens a figure's hand-drawn emphasis too. Figure geometry stays the same in every theme. Layout leaves room for Caveat and Newsreader, so when you switch to a wider font, lower `headingScale` or `bodyScale` until labels fit. Circuit uses 0.74 and 0.9 for a system sans-serif. Exports embed only those two fonts, so another font renders only where it's installed.
 
-Icons follow the theme through `currentColor`: a custom pack drawn that way takes the theme's `ink`, or the `color` you pass. The bundled Streamline icons are full-color artwork and keep their own colors. Icon packs are React components, so you register them with `iconPacks` in code rather than in theme JSON.
+Icons follow the theme through `currentColor`. The bundled `lucide` outline icons and any custom pack drawn that way take the theme's `ink`, a process step's `tone`, or the `color` you pass. The bundled Streamline icons are full-color artwork and keep their own colors, so pair a sans-serif theme like Circuit with Lucide. Icon packs are React components, so you register them with `iconPacks` in code rather than in theme JSON.
 
 Check a theme before you use it. `fieldnotes theme` validates the file and measures every text color against the backgrounds Fieldnotes draws it on. It exits nonzero when a pair falls below the WCAG AA ratio of 4.5:1.
 
@@ -255,7 +255,12 @@ export function BrandFigure({ spec }: { spec: FigureSpec }) {
 
 ### Illustrate a diagram with icons
 
-Set a process step's optional `icon` to `pack:name`, or place a `DiagramIcon` next to a label in a `Notebook` or `StoryFigure`. The bundled `streamline-ultimate-color` pack includes `desktop-computer-pc`, `notes-paper-text`, `alarm-bell-ring`, and `database-1`.
+Set a process step's optional `icon` to `pack:name`, or place a `DiagramIcon` next to a label in a `Notebook` or `StoryFigure`. Fieldnotes bundles two packs:
+
+- `streamline-ultimate-color` has full-color artwork for `desktop-computer-pc`, `notes-paper-text`, `alarm-bell-ring`, and `database-1`.
+- `lucide` has 59 outline icons from [Lucide](https://lucide.dev) that draw in the theme's colors: `activity`, `bell-ring`, `bot`, `box`, `calendar`, `check`, `circle-check`, `circle-x`, `clock`, `cloud`, `code`, `cog`, `cpu`, `database`, `eye`, `file-text`, `flag`, `folder`, `gauge`, `git-branch`, `git-commit-horizontal`, `git-merge`, `git-pull-request`, `globe`, `hard-drive`, `inbox`, `key-round`, `laptop`, `layers`, `link`, `list-checks`, `lock`, `mail`, `message-square`, `monitor`, `network`, `package`, `plug`, `refresh-cw`, `repeat`, `rocket`, `rotate-ccw`, `search`, `send`, `server`, `settings`, `shield-check`, `smartphone`, `sparkles`, `terminal`, `thermometer`, `timer`, `triangle-exclamation-point`, `user`, `users`, `webhook`, `wifi`, `workflow`, `zap`.
+
+Give a process step a `tone` of `ink`, `muted`, `red`, `blue`, or `green` to color its icon from the theme. The [ship-a-change example](examples/ship-a-change.json) uses Lucide icons with green checks, blue review and merge, and a red deploy. For another Lucide icon, copy its node from the `lucide` package into your own `iconPacks` entry.
 
 ```tsx
 import { DiagramIcon, Label, Notebook, type IconPacks } from '@fieldnotes/infographics';

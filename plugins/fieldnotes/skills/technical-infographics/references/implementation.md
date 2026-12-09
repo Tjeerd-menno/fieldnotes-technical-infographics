@@ -41,7 +41,7 @@ When the project has a Fieldnotes theme JSON, or the user asks for brand colors,
 
 ## Use icons in a diagram
 
-Add an optional `icon` reference such as `streamline-ultimate-color:database-1` to a process step, or place a `DiagramIcon` beside a label in a custom SVG story. Use the actual component role in the description and label. Register other packs through `iconPacks` with trusted inline React SVG components that accept `width` and `height`. For an authored composition using the bundled icons, add `<Footer>{streamlineIconCredit}</Footer>` so the attribution survives raster export. [Icon authoring guide](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#illustrate-a-diagram-with-icons)
+Add an optional `icon` reference such as `streamline-ultimate-color:database-1` or `lucide:database` to a process step, with an optional `tone` (`ink`, `muted`, `red`, `blue`, `green`) to color an outline icon from the theme. Prefer `lucide` outline icons with clean or sans-serif themes, and give the same tone to steps with the same meaning, or place a `DiagramIcon` beside a label in a custom SVG story. Use the actual component role in the description and label. Register other packs through `iconPacks` with trusted inline React SVG components that accept `width` and `height`. For an authored composition using the bundled icons, add `<Footer>{streamlineIconCredit}</Footer>` so the attribution survives raster export. [Icon authoring guide](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#illustrate-a-diagram-with-icons)
 
 ## Export and verify
 

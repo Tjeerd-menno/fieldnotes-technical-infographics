@@ -85,6 +85,9 @@ export default function Sample() {
           <article id="guide-icons" aria-labelledby="guide-icons-title">
             <h3 id="guide-icons-title">Use an icon pack</h3>
             <p>Use <code>pack:name</code> IDs in process steps or with <code>DiagramIcon</code>. The bundled <code>streamline-ultimate-color</code> pack has <code>desktop-computer-pc</code>, <code>notes-paper-text</code>, <code>alarm-bell-ring</code>, and <code>database-1</code>.</p>
+            <p>The bundled <code>lucide</code> pack has {59} outline icons from <a href="https://lucide.dev">Lucide</a>, such as <code>lucide:git-pull-request</code>, <code>lucide:server</code> and <code>lucide:shield-check</code>. They draw in the theme’s colors. Set a process step’s <code>tone</code> to <code>green</code>, <code>blue</code>, <code>red</code>, <code>muted</code> or <code>ink</code> to color its icon.</p>
+            <Code label="A process step with a colored Lucide icon">{`{ "label": "Review", "caption": "A reviewer reads the diff.",
+  "icon": "lucide:eye", "tone": "blue" }`}</Code>
             <p>For a custom pack, register a trusted React SVG component under a pack name and an icon name. Forward the dimensions and use <code>currentColor</code> for strokes or fills that should follow the theme.</p>
             <Code label="Register and render a custom icon">{`import { DiagramIcon, Label, Notebook, type IconPacks }
   from '@fieldnotes/infographics';

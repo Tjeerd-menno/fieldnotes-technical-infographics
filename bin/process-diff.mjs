@@ -39,7 +39,7 @@ export function diffSteps(before, after) {
   }
 
   match(step => step.id);
-  match(step => JSON.stringify([step.label, step.caption, step.icon]), true);
+  match(step => JSON.stringify([step.label, step.caption, step.icon, step.tone]), true);
   match(step => step.label);
   match(step => step.caption);
 
@@ -57,7 +57,7 @@ export function diffSteps(before, after) {
       reordered.push({ ...identity, beforeRank: rank.get(old), afterRank: newRank });
     }
     const fields = {};
-    for (const key of ['id', 'label', 'caption', 'icon']) {
+    for (const key of ['id', 'label', 'caption', 'icon', 'tone']) {
       if (old.step[key] !== current.step[key]) {
         fields[key] = { before: old.step[key] ?? null, after: current.step[key] ?? null };
       }

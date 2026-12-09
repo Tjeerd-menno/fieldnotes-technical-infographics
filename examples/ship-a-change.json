@@ -1,0 +1,14 @@
+{
+  "kind": "process",
+  "id": "ship-a-change",
+  "title": "Ship a change through review",
+  "description": "A change moves from a branch through automated checks and human review before it merges and deploys.",
+  "steps": [
+    { "id": "branch", "label": "Branch", "caption": "Commit the change on its own branch.", "icon": "lucide:git-branch", "tone": "muted" },
+    { "id": "checks", "label": "Run the checks", "caption": "Build, test and scan the branch.", "icon": "lucide:list-checks", "tone": "green" },
+    { "id": "pull-request", "label": "Open a pull request", "caption": "Describe the change and link the evidence.", "icon": "lucide:git-pull-request", "tone": "green" },
+    { "id": "review", "label": "Review", "caption": "A reviewer reads the diff and the check results.", "icon": "lucide:eye", "tone": "blue" },
+    { "id": "merge", "label": "Merge", "caption": "Squash the branch into main.", "icon": "lucide:git-merge", "tone": "blue" },
+    { "id": "deploy", "label": "Deploy", "caption": "Release main and watch the first requests.", "icon": "lucide:rocket", "tone": "red" }
+  ]
+}

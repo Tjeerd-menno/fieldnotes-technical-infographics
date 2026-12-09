@@ -61,6 +61,21 @@ describe('declarative figures', () => {
     expect(markup).toContain('Ultimate Colors icons by Streamline');
   });
 
+  it('draws bundled Lucide icons in a step tone without a visible credit', () => {
+    const spec = parseFigure({ ...content, kind: 'process', steps: [
+      { label: 'Merge', caption: 'Squash into main.', icon: 'lucide:git-merge', tone: 'blue' },
+      { label: 'Deploy', caption: 'Release main.', icon: 'lucide:rocket' }
+    ] });
+    const markup = renderToStaticMarkup(createElement(SpecFigure, { spec, staticMode: true }));
+    expect(markup).toContain(`color="${themes.paper.blue}" aria-hidden="true" data-diagram-icon="lucide:git-merge"`);
+    expect(markup).toContain(`color="${themes.paper.ink}" aria-hidden="true" data-diagram-icon="lucide:rocket"`);
+    expect(markup).toContain('stroke="currentColor"');
+    expect(markup).toContain('Lucide icons · ISC License');
+    expect(markup).not.toContain('Ultimate Colors icons by Streamline');
+    expect(() => parseFigure({ ...content, kind: 'process', steps: [{ label: 'Read', caption: 'Take it.', tone: 'purple' }] }))
+      .toThrow('steps[0].tone must be one of ink, muted, red, blue, green');
+  });
+
   it.each([null, 'database', 'https://example.com/image.svg', 'pack:icon:name', '<svg>'])(
     'rejects invalid process icon %s', icon => {
       expect(() => parseFigure({ ...content, kind: 'process', steps: [{ label: 'Read', caption: 'Take a reading.', icon }] }))
