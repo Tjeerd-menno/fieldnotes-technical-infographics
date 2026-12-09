@@ -1,6 +1,6 @@
 # Fieldnotes plugin
 
-Use Fieldnotes to turn documentation, research, system designs or structured data into an editable, annotated diagram or staged visual explanation. The plugin installs the `technical-infographics` skill and its authoring guides. It contains documentation and examples. Figure rendering runs in the project where you use Fieldnotes.
+Fieldnotes turns documentation, research, system designs or structured data into an editable, annotated diagram, or one that reveals itself step by step. The plugin installs the `technical-infographics` skill, its authoring guides and examples. It doesn't render anything itself. Rendering happens in the project where you use Fieldnotes.
 
 ## Claude
 
@@ -24,7 +24,7 @@ In the desktop app, open the repository as a project and install **Fieldnotes** 
 
 ### Windows MXC workaround
 
-If Codex CLI reports `registered Core process has no package identity`, launch it from your project in PowerShell with the Microsoft Execution Containers (MXC) backend. This selects MXC for the new session and keeps the `workspace-write` sandbox active. MXC requires a compatible Windows 11 build and permission under the device's managed policy. [OpenAI's MXC compatibility guide](https://learn.chatgpt.com/docs/windows/windows-sandbox#mxc-compatibility)
+If Codex CLI reports `registered Core process has no package identity`, launch it from your project in PowerShell with the Microsoft Execution Containers (MXC) backend. That picks MXC for the new session and keeps the `workspace-write` sandbox on. MXC requires a compatible Windows 11 build and permission under the device's managed policy. [OpenAI's MXC compatibility guide](https://learn.chatgpt.com/docs/windows/windows-sandbox#mxc-compatibility)
 
 ```powershell
 codex -c windows.sandbox=mxc --sandbox workspace-write
@@ -49,11 +49,11 @@ In VS Code, use **Chat: Plugins**, add the same GitHub repository as a marketpla
 
 ## Install from a checkout
 
-Check out the desired revision and pass its absolute path to the host's `plugin marketplace add` command in place of the GitHub repository above. Install the same plugin ID. This also lets you try changes on a branch before they reach the default branch.
+Check out the desired revision and pass its absolute path to the host's `plugin marketplace add` command in place of the GitHub repository above. Install the same plugin ID. This is also how you try a branch before it merges.
 
 ## Author a figure
 
-Try: “Use the technical-infographics skill to turn `docs/architecture.md` into an annotated Fieldnotes figure with three stages, a text alternative, and an editable SVG.”
+Try: "Use the technical-infographics skill to turn `docs/architecture.md` into an annotated Fieldnotes figure with three stages, a text alternative, and an editable SVG."
 
 [Browse sample prompts](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/#guide-agent-prompts) for diagrams, animated walkthroughs, data figures, and revisions.
 

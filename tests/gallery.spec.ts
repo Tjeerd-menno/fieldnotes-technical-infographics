@@ -21,7 +21,7 @@ test('offline gallery, nine studies, keyboard navigation and a persisted theme',
   });
   await page.context().setOffline(true);
   await page.goto(galleryUrl);
-  await expect(page.getByRole('heading', { name: /Fieldnotes for complex ideas/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Fieldnotes for how systems work/ })).toBeVisible();
   const index = page.getByRole('navigation', { name: 'Field study index' });
   await expect(index.getByRole('button')).toHaveCount(9);
   for (const button of await index.getByRole('button').all()) {

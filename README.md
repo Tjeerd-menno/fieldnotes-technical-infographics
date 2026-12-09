@@ -1,6 +1,6 @@
 # Fieldnotes
 
-Fieldnotes is a React and SVG framework for explaining technical systems through illustrated, annotated figures. It includes a scientific-notebook design system, nine worked studies, staged playback, and offline exports.
+Fieldnotes is a React and SVG framework for drawing annotated figures that explain how technical systems work. The figures look like pages from a lab notebook: graph paper, pencil lines, handwritten labels. The repository has nine worked studies, step-by-step playback, and exports that work offline.
 
 [Open the live gallery](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/) to explore the studies, switch themes, and export a figure.
 
@@ -14,11 +14,11 @@ Fieldnotes is a React and SVG framework for explaining technical systems through
 
 ## Install the agent plugin
 
-Install **Fieldnotes** in Claude Code, Codex, or GitHub Copilot from this repository's marketplace. The shared `technical-infographics` skill guides the agent from source material through layout, animation, and export. The [plugin installation guide](plugins/fieldnotes/README.md) includes commands, desktop options, and a sample prompt. [GitHub Actions](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics/actions) publishes the plugin ZIP and the companion React library tarball.
+Install Fieldnotes in Claude Code, Codex, or GitHub Copilot from this repository's marketplace. The `technical-infographics` skill walks the agent from the source material to a laid-out, animated, exported figure. The [plugin installation guide](plugins/fieldnotes/README.md) includes commands, desktop options, and a sample prompt. [GitHub Actions](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics/actions) publishes the plugin ZIP and the companion React library tarball.
 
 ## Run locally
 
-Use Node.js 22.12+, 24, or 26 on supported LTS/current lines.
+Use Node.js 22.12 or later, 24, or 26.
 
 ```sh
 npm ci
@@ -30,7 +30,7 @@ npm run dev
 
 ## Serve Markdown via HTTP
 
-The GitHub Pages workflow publishes the project gallery, `index.md`, `llms.txt`, the sitemap, and the About, Contact, and Privacy pages. GitHub Pages serves static files. Same-URL Markdown negotiation requires an HTTP host that can vary responses by `Accept`. The owner homepage at `https://tjeerd-menno.github.io/` is a separate site.
+The GitHub Pages workflow publishes the project gallery, `index.md`, `llms.txt`, the sitemap, and the About, Contact, and Privacy pages. GitHub Pages only serves static files, so it can't return Markdown and HTML from the same URL. That needs a host that varies the response by the `Accept` header. The owner homepage at `https://tjeerd-menno.github.io/` is a separate site.
 
 Run `npm ci`, `npm run build`, and `npm run serve` to serve the built gallery and exercise the negotiated responses. With the default project URL, verify from another terminal.
 
@@ -58,7 +58,7 @@ Azure routes the homepage and unmatched paths to the managed functions. Run `nod
 
 ## Author a figure
 
-Start with a source-backed point the reader should understand. Choose a composition that makes the relationship visible, then make the complete figure before applying animation. Use stage captions to explain what changes.
+Start with one point the reader should understand, and a source that backs it up. Pick a layout that shows the relationship. Finish the complete figure before you animate anything, and use stage captions to say what changes.
 
 ### Plot a process or a dataset
 
@@ -87,9 +87,9 @@ A `process` definition uses the same `id`, `title`, and `description`. Supply `s
 
 ### Use one process in a manual and a slide
 
-The `fieldnotes` CLI validates process JSON and renders a Markdown page, an editable SVG with embedded fonts, and a one-slide Slidev deck. All three files are generated locally in Node. Slidev is needed to present or build the deck.
+The `fieldnotes` CLI validates process JSON and renders a Markdown page, an editable SVG with embedded fonts, and a one-slide Slidev deck. It writes all three files locally in Node. You only need Slidev to present or build the deck.
 
-Run `npm ci` and `npm pack` in this checkout to build the CLI tarball. From the documentation repository, install that tarball and run the local binary against your source file. Rendering uses matching React 19 and React DOM versions. The install command includes the pair for a fresh project.
+Run `npm ci` and `npm pack` in this checkout to build the CLI tarball. From the documentation repository, install that tarball and run the local binary against your source file. Rendering needs matching React 19 and React DOM versions, so the install command adds both for a fresh project.
 
 ```sh
 npm install --save-dev /path/to/fieldnotes-infographics-0.4.1.tgz react@19.3.1 react-dom@19.3.1
@@ -97,7 +97,7 @@ npm exec -- fieldnotes validate processes/release.json --json
 npm exec -- fieldnotes render processes/release.json --out docs/figures/release --json
 ```
 
-`--out` is relative to the calling directory and defaults to the process ID. The render result lists the absolute paths of `README.md`, `figure.svg`, and `slides.md` under `files`. Link the generated README from your manual and keep the SVG next to both Markdown files. Open `slides.md` in Slidev to present the steps. Rerunning the command updates outputs marked for the same process ID. Choose a separate directory for each process.
+`--out` is relative to the calling directory and defaults to the process ID. The render result lists the absolute paths of `README.md`, `figure.svg`, and `slides.md` under `files`. Link the generated README from your manual and keep the SVG next to both Markdown files. Open `slides.md` in Slidev to present the steps. Rerunning the command overwrites outputs marked with the same process ID, so give each process its own directory.
 
 With `--json`, agents receive one object on stdout. Success returns `ok: true`, the ID, and the step count. Errors return `ok: false`, a diagnostic such as `steps[1].caption must be a non-empty string`, and a nonzero exit status. Validation reads the source without creating files.
 
@@ -143,7 +143,7 @@ After editing a caption, rerun `npm run example:probe` and review `git diff -- e
 
 ### Compose a custom illustration
 
-Use SVG and deterministic sketch primitives for architecture, comparisons, timelines and other authored compositions. Keep the semantic information in a `Story` and the visual composition in a React component.
+Draw architecture, comparisons, timelines and other one-off layouts by hand in SVG, with seeded sketch components so the pencil lines come out the same on every render. Keep the semantic information in a `Story` and the visual composition in a React component.
 
 ```tsx
 import { Arrow, Heading, Label, Reveal, StoryFigure, type Story } from '@fieldnotes/infographics';
@@ -178,7 +178,7 @@ export default function DeliveryFigure() {
 
 For a side-by-side comparison, align equivalent actors, give the components recognizable silhouettes, and draw the return paths separately so readers can see when each system acknowledges and completes a request. [Illustrated request-delivery example](examples/request-delivery.tsx) · [Asynchronous request-reply pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply)
 
-Use Caveat for handwriting and Newsreader for prose. `themes` provides Warm paper, Night ink and Blueprint. Customize by spreading a built-in theme and overriding the semantic values in the `Theme` type. Shared `typography`, `typographySizes`, and `drawing` tokens cover font families, text sizes, geometry, grid, strokes and hatching. Keep a plain-text transcript or data table near figures whose evidence needs more detail than the SVG description.
+Use Caveat for handwriting and Newsreader for prose. `themes` provides Warm paper, Night ink and Blueprint. To make your own, spread a built-in theme and override values from the `Theme` type. Shared `typography`, `typographySizes`, and `drawing` tokens cover font families, text sizes, geometry, grid, strokes and hatching. Keep a plain-text transcript or data table near figures whose evidence needs more detail than the SVG description.
 
 ### Illustrate a diagram with icons
 
@@ -210,7 +210,7 @@ Keep the meaning in the figure description and adjacent labels. `DiagramIcon` is
 
 ## Install the library independently
 
-Run `npm pack` in this repository. Install the resulting `.tgz` in a separately managed React 19 application. The packed module includes ESM and TypeScript declarations. The project keeps registry publishing disabled.
+Run `npm pack` in this repository. Install the resulting `.tgz` in a separately managed React 19 application. The packed module includes ESM and TypeScript declarations. The package isn't published to npm.
 
 | Entry point | Use |
 | --- | --- |
@@ -219,13 +219,13 @@ Run `npm pack` in this repository. Install the resulting `.tgz` in a separately 
 | `@fieldnotes/infographics/export` | Browser-only SVG serialization and export downloads |
 | `@fieldnotes/infographics/fonts.css` | Bundled Latin Caveat and Newsreader font faces |
 
-For an export, render a separate complete `StoryFigure` or `SpecFigure` with `staticMode` and pass its trusted SVG element to `createGraphicBlob(svg, title, format)` or `exportGraphic(svg, id, title, format)`. The exporter accepts Fieldnotes-generated SVG from your own React tree. Pass untrusted content through `parseFigure` as data.
+For an export, render a separate complete `StoryFigure` or `SpecFigure` with `staticMode` and pass its trusted SVG element to `createGraphicBlob(svg, title, format)` or `exportGraphic(svg, id, title, format)`. The exporter expects SVG that Fieldnotes rendered in your own React tree. Run untrusted content through `parseFigure` first, as data.
 
 - **SVG** keeps selectable text, editable geometry, embedded Latin fonts and an accessible name and description.
 - **PNG** rasterizes the SVG at twice its logical size using the browser.
-- **HTML** puts one complete static figure in a standalone document. The interactive gallery is the HTML build that includes playback and scroll stories.
+- **HTML** puts one complete static figure in a standalone document. This export has no playback. For playback and scroll stories, ship the full gallery build.
 
-A standalone SVG editor may use its local fonts. Install the fonts or supply appropriate glyph coverage for other scripts. Review output at the intended size. For wider technical plates, give the interactive SVG a labeled, keyboard-focusable horizontal scroll region.
+A standalone SVG editor may swap in its own local fonts. The bundled fonts cover Latin only, so install fonts with the glyphs you need for other scripts. Check the output at the size people will see it. For wider technical plates, give the interactive SVG a labeled, keyboard-focusable horizontal scroll region.
 
 ## Maintain the framework
 
@@ -238,7 +238,7 @@ scripts/export.mjs      Batch figure exports and reference screenshots
 plugins/fieldnotes/     Shared authoring skill and host manifests
 ```
 
-One npm package keeps the components and token contracts in sync. The gallery imports the same library sources used by the package build. Manual compositions remain suitable for specialized diagrams. The structured renderer covers linear processes and zero-based bars. Use `npm run verify` after updating the lockfile. CI runs the same checks and builds downloadable artifacts.
+Components and tokens ship in one npm package, so they can't drift apart. The gallery imports the same sources as the package build. The structured renderer only handles linear processes and zero-based bars. Anything else is a custom composition. Use `npm run verify` after updating the lockfile. CI runs the same checks and builds downloadable artifacts.
 
 ### Verify a release on Windows MXC
 
@@ -254,8 +254,8 @@ Wait for `PASS` before publishing those assets. Run the check again if any asset
 
 ## Visual and dependency references
 
-The original artwork uses graph paper, restrained annotation, and a stepped narrative influenced by [Microsoft Research Freehand](https://microsoft.github.io/FreeHand/). The [Diagram Design](https://github.com/cathrynlavery/diagram-design) project informed the emphasis on choosing a composition and delivering standalone SVG. Its code and assets are absent from this package.
+The graph paper, sparse annotation and step-by-step narrative borrow from [Microsoft Research Freehand](https://microsoft.github.io/FreeHand/). The habit of choosing a composition first and shipping standalone SVG comes from [Diagram Design](https://github.com/cathrynlavery/diagram-design). None of its code or assets are in this package.
 
-Diagram Design declares an MIT project license and records separate terms for its bundled icons. Its written privacy policy describes Google Fonts requests and opt-in site fetching, and its CI uses Playwright/Pillow and an agent CLI. Fieldnotes authors its artwork in React/SVG and embeds its own font assets. [Third-party licenses](https://github.com/cathrynlavery/diagram-design/blob/main/THIRD_PARTY_LICENSES.md) · [Security policy](https://github.com/cathrynlavery/diagram-design/blob/main/SECURITY.md) · [Privacy policy](https://github.com/cathrynlavery/diagram-design/blob/main/PRIVACY.md) · [Node CI dependencies](https://github.com/cathrynlavery/diagram-design/blob/main/.github/ci/node/package.json) · [Python CI dependencies](https://github.com/cathrynlavery/diagram-design/blob/main/.github/ci/python/pyproject.toml)
+Diagram Design is MIT licensed, with separate terms for its bundled icons. Its privacy policy covers Google Fonts requests and opt-in site fetching. Fieldnotes draws its own artwork in React and SVG and embeds its own fonts, so none of that applies here. [Third-party licenses](https://github.com/cathrynlavery/diagram-design/blob/main/THIRD_PARTY_LICENSES.md) · [Security policy](https://github.com/cathrynlavery/diagram-design/blob/main/SECURITY.md) · [Privacy policy](https://github.com/cathrynlavery/diagram-design/blob/main/PRIVACY.md) · [Node CI dependencies](https://github.com/cathrynlavery/diagram-design/blob/main/.github/ci/node/package.json) · [Python CI dependencies](https://github.com/cathrynlavery/diagram-design/blob/main/.github/ci/python/pyproject.toml)
 
 The library and gallery builds include third-party notices. Figure SVG and HTML exports include the bundled font license terms in their SVG metadata.
