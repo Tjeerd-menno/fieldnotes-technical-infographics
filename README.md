@@ -197,7 +197,7 @@ Use Caveat for handwriting and Newsreader for prose. `themes` provides Warm pape
 
 ### Make a custom theme
 
-A custom theme starts from a built-in theme and overrides any of its 14 colors or 4 font stacks. Save it as JSON so the CLI, a React app, and an agent can share it. [Dusk](examples/themes/dusk.json) is a complete example, and the gallery offers it next to the built-in themes.
+A custom theme starts from a built-in theme and overrides its colors, fonts, paper pattern, or line style. Save it as JSON so the CLI, a React app, and an agent can share it. The gallery offers two examples next to the built-in themes: [Dusk](examples/themes/dusk.json) recolors Night ink on dotted paper, and [Drafting](examples/themes/drafting.json) draws Blueprint with clean, straight lines on ruled paper.
 
 ```json
 {
@@ -205,7 +205,8 @@ A custom theme starts from a built-in theme and overrides any of its 14 colors o
   "paper": "#1c1f2e",
   "surface": "#242838",
   "red": "#ffa48f",
-  "heading": "Inter, sans-serif"
+  "background": "dots",
+  "roughness": 0.4
 }
 ```
 
@@ -217,8 +218,14 @@ A custom theme starts from a built-in theme and overrides any of its 14 colors o
 | `red`, `blue`, `green` | Accents for annotations, routes, and data series |
 | `highlight`, `wash`, `blueWash`, `redWash`, `greenWash` | The heading marker and tinted fills behind text |
 | `heading`, `body`, `ui`, `mono` | Font stacks for handwriting, prose, controls, and metadata |
+| `background`, `gridSize` | Paper pattern (`grid`, `dots`, `ruled`, or `plain`) and its spacing, 8 to 64 |
+| `strokeWidth`, `roughness`, `hatchGap` | Line weight (0.5 to 4), pencil wobble (0 for ruler-straight lines, up to 3), and hatch spacing (3 to 24) |
 
-`extends` is `paper`, `night`, or `blueprint` and defaults to `paper`. Colors are `#rgb` or `#rrggbb` hex values. Unknown keys fail validation, so a typo such as `mutd` doesn't silently fall back to the base. Exports embed only Caveat and Newsreader, so another font renders only where it's installed.
+`extends` is `paper`, `night`, or `blueprint` and defaults to `paper`. Colors are `#rgb` or `#rrggbb` hex values. Unknown keys fail validation, so a typo such as `mutd` doesn't silently fall back to the base.
+
+Line style applies to every sketched mark. A shape drawn with its own `strokeWidth` or `roughness` scales by the same ratio as the theme default, so `"roughness": 0` straightens a figure's hand-drawn emphasis too. Text sizes and figure geometry stay the same in every theme. Layout leaves room for Caveat and Newsreader, so check labels when you switch to a wider font. Exports embed only those two fonts, so another font renders only where it's installed.
+
+Icons follow the theme through `currentColor`: a custom pack drawn that way takes the theme's `ink`, or the `color` you pass. The bundled Streamline icons are full-color artwork and keep their own colors. Icon packs are React components, so you register them with `iconPacks` in code rather than in theme JSON.
 
 Check a theme before you use it. `fieldnotes theme` validates the file and measures every text color against the backgrounds Fieldnotes draws it on. It exits nonzero when a pair falls below the WCAG AA ratio of 4.5:1.
 

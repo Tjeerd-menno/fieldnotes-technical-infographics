@@ -123,6 +123,9 @@ describe('custom themes', () => {
     expect(() => parseTheme({ ink: '#12345' })).toThrow(/ink must be a hex color/);
     expect(() => parseTheme({ body: 'x;} body{color:red' })).toThrow(/body must be a font stack/);
     expect(() => parseTheme({ mono: '' })).toThrow(/mono must be a font stack/);
+    expect(() => parseTheme({ background: 'stripes' })).toThrow(/background must be one of grid, dots, ruled, plain/);
+    expect(() => parseTheme({ roughness: -1 })).toThrow(/roughness must be a number from 0 to 3/);
+    expect(() => parseTheme({ strokeWidth: '2' })).toThrow(/strokeWidth must be a number from 0.5 to 4/);
   });
 
   it('keeps every built-in theme above the text contrast minimum', () => {
@@ -133,6 +136,20 @@ describe('custom themes', () => {
     const failures = checkThemeContrast(parseTheme({ muted: '#cccccc' })).filter(check => !check.ok);
     expect(failures.map(({ foreground, background }) => `${foreground}/${background}`))
       .toEqual(['muted/paper', 'muted/surface', 'muted/wash', 'muted/blueWash', 'muted/redWash', 'muted/greenWash']);
+  });
+
+  it('applies background patterns and scales line weight and roughness', () => {
+    const spec = parseFigure({ ...content, kind: 'process', steps: [{ label: 'Read', caption: 'Take a reading.' }] });
+    const draw = (source: object) => renderToStaticMarkup(createElement(SpecFigure, { spec, theme: parseTheme(source), staticMode: true }));
+    expect(draw({})).toContain('<path d="M24 0H0V24"');
+    expect(draw({ background: 'dots', gridSize: 20 })).toMatch(/<pattern[^>]+width="20"[^>]*><circle/);
+    expect(draw({ background: 'ruled', gridSize: 30 })).toContain('<path d="M0 29.5H30"');
+    expect(draw({ background: 'plain' })).not.toContain('<pattern');
+    expect(draw({ strokeWidth: 3.3 })).toContain('stroke-width="3.3"');
+    expect(draw({ strokeWidth: 3.3 })).not.toContain('stroke-width="1.65"');
+    const clean = draw({ roughness: 0 });
+    expect(clean).not.toBe(draw({}));
+    expect(draw({ roughness: 0 })).toBe(clean);
   });
 
   it('renders a structured figure with custom tokens', () => {

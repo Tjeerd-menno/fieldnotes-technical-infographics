@@ -5,6 +5,7 @@ import {
   parseTheme, StoryFigure, stageAtProgress, themes, usePlayback, type Story, type Theme
 } from '../../packages/infographics';
 import dusk from '../../examples/themes/dusk.json';
+import drafting from '../../examples/themes/drafting.json';
 import { exportGraphic, type ExportFormat } from '../../packages/infographics/export';
 import { stories, type GalleryStory } from '../../examples/stories';
 import { AuthoringGuides } from './AuthoringGuides';
@@ -14,12 +15,13 @@ import './styles.css';
 
 const repository = 'https://github.com/Tjeerd-menno/fieldnotes-technical-infographics';
 const formats = ['svg', 'png', 'html'] as const;
-// Built-in themes, then a custom theme loaded from JSON the same way an author would.
+// Built-in themes, then custom themes loaded from JSON the same way an author would.
 const galleryThemes: Record<string, { label: string; theme: Theme }> = {
   paper: { label: 'Warm paper', theme: themes.paper },
   night: { label: 'Night ink', theme: themes.night },
   blueprint: { label: 'Blueprint', theme: themes.blueprint },
-  dusk: { label: 'Dusk (custom)', theme: parseTheme(dusk) }
+  dusk: { label: 'Dusk (custom)', theme: parseTheme(dusk) },
+  drafting: { label: 'Drafting (custom)', theme: parseTheme(drafting) }
 };
 const isGalleryTheme = (value: unknown): value is string =>
   typeof value === 'string' && Object.hasOwn(galleryThemes, value);

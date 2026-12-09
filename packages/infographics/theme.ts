@@ -1,4 +1,5 @@
 export type ThemeName = 'paper' | 'night' | 'blueprint';
+export type ThemeBackground = 'grid' | 'dots' | 'ruled' | 'plain';
 export type Theme = {
   paper: string;
   surface: string;
@@ -18,6 +19,16 @@ export type Theme = {
   body: string;
   ui: string;
   mono: string;
+  /** Paper pattern drawn under every figure. Defaults to `grid`. */
+  background?: ThemeBackground;
+  /** Pattern spacing in notebook units. Defaults to `drawing.gridSize`. */
+  gridSize?: number;
+  /** Default line weight. Lines drawn at other weights scale by the same ratio. */
+  strokeWidth?: number;
+  /** Default Rough.js roughness. 0 draws clean, ruler-straight lines; other values scale by the same ratio. */
+  roughness?: number;
+  /** Spacing between hatch lines. Defaults to `drawing.hatchGap`. */
+  hatchGap?: number;
 };
 
 export const typography = {
@@ -74,6 +85,12 @@ export const themeColorTokens = [
 /** Font stacks a custom theme can set. Only Caveat and Newsreader are embedded in exports. */
 export const themeFontTokens = ['heading', 'body', 'ui', 'mono'] as const satisfies readonly (keyof Theme)[];
 
+/** Line and paper style tokens, with their allowed ranges. */
+export const themeStyleTokens = {
+  gridSize: [8, 64], strokeWidth: [0.5, 4], roughness: [0, 3], hatchGap: [3, 24]
+} as const satisfies Partial<Record<keyof Theme, readonly [number, number]>>;
+export const themeBackgrounds = ['grid', 'dots', 'ruled', 'plain'] as const satisfies readonly ThemeBackground[];
+
 export type ThemeColorToken = typeof themeColorTokens[number];
 export type ThemeFontToken = typeof themeFontTokens[number];
 
@@ -112,8 +129,21 @@ export function parseTheme(value: unknown): Readonly<Theme> {
         throw new TypeError(`${key} must be a font stack such as "Inter, sans-serif"`);
       }
       theme[key as ThemeFontToken] = token.trim();
+    } else if (key === 'background') {
+      if (!(themeBackgrounds as readonly unknown[]).includes(token)) {
+        throw new TypeError(`background must be one of ${themeBackgrounds.join(', ')}`);
+      }
+      theme.background = token as ThemeBackground;
+    } else if (Object.hasOwn(themeStyleTokens, key)) {
+      const [min, max] = themeStyleTokens[key as keyof typeof themeStyleTokens];
+      if (typeof token !== 'number' || !Number.isFinite(token) || token < min || token > max) {
+        throw new TypeError(`${key} must be a number from ${min} to ${max}`);
+      }
+      theme[key as keyof typeof themeStyleTokens] = token;
     } else {
-      throw new TypeError(`Unknown theme token "${key}". Use extends, ${[...themeColorTokens, ...themeFontTokens].join(', ')}`);
+      throw new TypeError(`Unknown theme token "${key}". Use extends, ${[
+        ...themeColorTokens, ...themeFontTokens, 'background', ...Object.keys(themeStyleTokens)
+      ].join(', ')}`);
     }
   }
   return Object.freeze(theme);

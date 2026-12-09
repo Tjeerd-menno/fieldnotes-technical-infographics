@@ -13,5 +13,7 @@
   "wash": "#3a3352",
   "blueWash": "#24344f",
   "redWash": "#47303a",
-  "greenWash": "#263f39"
+  "greenWash": "#263f39",
+  "background": "dots",
+  "gridSize": 20
 }

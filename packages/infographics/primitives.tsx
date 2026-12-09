@@ -40,6 +40,14 @@ export function Notebook({
   staticMode = false, width = drawing.width, height = drawing.height, grid = true
 }: NotebookProps) {
   const id = 'fieldnote-' + useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const gap = theme.gridSize ?? drawing.gridSize;
+  const background = grid ? theme.background ?? 'grid' : 'plain';
+  const pattern = {
+    grid: <path d={`M${gap} 0H0V${gap}`} fill="none" stroke={theme.grid} />,
+    dots: <circle cx={gap / 2} cy={gap / 2} r={1.3} fill={theme.grid} />,
+    ruled: <path d={`M0 ${gap - 0.5}H${gap}`} fill="none" stroke={theme.grid} />,
+    plain: null
+  }[background];
   return (
     <context.Provider value={{ theme, stage, staticMode, width, height }}>
       <svg
@@ -52,14 +60,10 @@ export function Notebook({
         <title id={`${id}-title`}>{title}</title>
         <desc id={`${id}-desc`}>{description}</desc>
         <defs>
-          {grid && (
-            <pattern id={`${id}-grid`} width={drawing.gridSize} height={drawing.gridSize} patternUnits="userSpaceOnUse">
-              <path d={`M${drawing.gridSize} 0H0V${drawing.gridSize}`} fill="none" stroke={theme.grid} />
-            </pattern>
-          )}
+          {pattern && <pattern id={`${id}-grid`} width={gap} height={gap} patternUnits="userSpaceOnUse">{pattern}</pattern>}
         </defs>
         <rect width={width} height={height} fill={theme.paper} />
-        {grid && <rect width={width} height={height} fill={`url(#${id}-grid)`} />}
+        {pattern && <rect width={width} height={height} fill={`url(#${id}-grid)`} />}
         {children}
       </svg>
     </context.Provider>
@@ -87,12 +91,19 @@ export type ShapeProps = ({
   fillStyle?: FillStyle;
 };
 
+// Built-in themes leave these unset, so their geometry stays byte-for-byte identical.
+const lineScale = (theme: Theme) => theme.strokeWidth === undefined ? 1 : theme.strokeWidth / drawing.strokeWidth;
+const roughScale = (theme: Theme) => theme.roughness === undefined ? 1 : theme.roughness / drawing.roughness;
+
 export function SketchShape(props: ShapeProps) {
   const { theme } = useSketch();
   const {
-    kind, seed, stroke = theme.ink, fill = 'none', strokeWidth = drawing.strokeWidth,
-    roughness = drawing.roughness, fillStyle = 'solid'
+    kind, seed, stroke = theme.ink, fill = 'none', fillStyle = 'solid'
   } = props;
+  // A theme's line weight and roughness scale every mark, including ones drawn at explicit values.
+  const strokeWidth = (props.strokeWidth ?? drawing.strokeWidth) * lineScale(theme);
+  const roughness = (props.roughness ?? drawing.roughness) * roughScale(theme);
+  const hachureGap = theme.hatchGap ?? drawing.hatchGap;
 
   const path = kind === 'path' ? props.d : undefined;
   const x = kind === 'path' ? 0 : props.x;
@@ -102,7 +113,7 @@ export function SketchShape(props: ShapeProps) {
   const paths = useMemo(() => {
     const options: Options = {
       seed: Number.isSafeInteger(seed) && seed > 0 ? seed : 1,
-      stroke, fill, strokeWidth, roughness, fillStyle, hachureGap: drawing.hatchGap,
+      stroke, fill, strokeWidth, roughness, fillStyle, hachureGap,
       fixedDecimalPlaceDigits: 2, preserveVertices: kind === 'path'
     };
     if (path !== undefined) return generator.toPaths(generator.path(path, options));
@@ -110,7 +121,7 @@ export function SketchShape(props: ShapeProps) {
       ? generator.rectangle(x, y, w, h, options)
       : generator.ellipse(x, y, w, h, options);
     return generator.toPaths(shape);
-  }, [kind, path, x, y, w, h, seed, stroke, fill, strokeWidth, roughness, fillStyle]);
+  }, [kind, path, x, y, w, h, seed, stroke, fill, strokeWidth, roughness, fillStyle, hachureGap]);
 
   return (
     <g aria-hidden="true">
@@ -214,7 +225,7 @@ export function Arrow({ from, to, seed, label, color, curve = 0 }: {
     <g>
       {staticMode || reduced
         ? <SketchShape kind="path" d={line} seed={seed} stroke={stroke} />
-        : <motion.path d={line} fill="none" stroke={stroke} strokeWidth={drawing.strokeWidth}
+        : <motion.path d={line} fill="none" stroke={stroke} strokeWidth={drawing.strokeWidth * lineScale(theme)}
             strokeLinecap="round" initial={false} animate={{ pathLength: visible ? 1 : 0 }}
             transition={{ duration: 0.55 }} />}
       <SketchShape kind="path" d={tip} seed={seed + 1} stroke={stroke} />
