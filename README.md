@@ -193,7 +193,56 @@ export default function DeliveryFigure() {
 
 For a side-by-side comparison, align equivalent actors, give the components recognizable silhouettes, and draw the return paths separately so readers can see when each system acknowledges and completes a request. [Illustrated request-delivery example](examples/request-delivery.tsx) · [Asynchronous request-reply pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply)
 
-Use Caveat for handwriting and Newsreader for prose. `themes` provides Warm paper, Night ink and Blueprint. Customize by spreading a built-in theme and overriding the semantic values in the `Theme` type. Shared `typography`, `typographySizes`, and `drawing` tokens cover font families, text sizes, geometry, grid, strokes and hatching. Keep a plain-text transcript or data table near figures whose evidence needs more detail than the SVG description.
+Use Caveat for handwriting and Newsreader for prose. `themes` provides Warm paper, Night ink and Blueprint. Shared `typographySizes` and `drawing` tokens cover text sizes, geometry, grid, strokes and hatching. Keep a plain-text transcript or data table near figures whose evidence needs more detail than the SVG description.
+
+### Make a custom theme
+
+A custom theme starts from a built-in theme and overrides any of its 14 colors or 4 font stacks. Save it as JSON so the CLI, a React app, and an agent can share it. [Dusk](examples/themes/dusk.json) is a complete example, and the gallery offers it next to the built-in themes.
+
+```json
+{
+  "extends": "night",
+  "paper": "#1c1f2e",
+  "surface": "#242838",
+  "red": "#ffa48f",
+  "heading": "Inter, sans-serif"
+}
+```
+
+| Tokens | Role |
+| --- | --- |
+| `paper`, `surface` | Page background and the fill of cards and boxes |
+| `ink`, `muted` | Primary text and lines, then captions and metadata |
+| `grid`, `rule` | Graph-paper lines and divider rules |
+| `red`, `blue`, `green` | Accents for annotations, routes, and data series |
+| `highlight`, `wash`, `blueWash`, `redWash`, `greenWash` | The heading marker and tinted fills behind text |
+| `heading`, `body`, `ui`, `mono` | Font stacks for handwriting, prose, controls, and metadata |
+
+`extends` is `paper`, `night`, or `blueprint` and defaults to `paper`. Colors are `#rgb` or `#rrggbb` hex values. Unknown keys fail validation, so a typo such as `mutd` doesn't silently fall back to the base. Exports embed only Caveat and Newsreader, so another font renders only where it's installed.
+
+Check a theme before you use it. `fieldnotes theme` validates the file and measures every text color against the backgrounds Fieldnotes draws it on. It exits nonzero when a pair falls below the WCAG AA ratio of 4.5:1.
+
+```sh
+npm exec -- fieldnotes theme brand.json
+npm exec -- fieldnotes render processes/release.json --theme brand.json --out docs/figures/release
+```
+
+`render --theme` accepts a built-in name or a path ending in `.json`. It still renders a theme with low contrast, but lists each failing pair as a warning, or under `warnings` with `--json`.
+
+In React, pass the JSON to `parseTheme` and give the result to any figure. `checkThemeContrast` returns the same pairs the CLI checks.
+
+```tsx
+import { checkThemeContrast, parseTheme, type FigureSpec } from '@fieldnotes/infographics/core';
+import { SpecFigure } from '@fieldnotes/infographics';
+import brand from './brand.json';
+
+const theme = parseTheme(brand);
+const lowContrast = checkThemeContrast(theme).filter(check => !check.ok);
+
+export function BrandFigure({ spec }: { spec: FigureSpec }) {
+  return <SpecFigure spec={spec} theme={theme} />;
+}
+```
 
 ### Illustrate a diagram with icons
 

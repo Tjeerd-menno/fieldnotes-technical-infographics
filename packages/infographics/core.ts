@@ -1,4 +1,6 @@
 /** Content contracts that can be used without React or a browser. */
+export * from './theme.js';
+
 export type FigureContent = {
   id: string;
   title: string;

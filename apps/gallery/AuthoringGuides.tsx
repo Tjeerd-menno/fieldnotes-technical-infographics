@@ -1,6 +1,7 @@
 const guides = [
   { id: 'guide-quickstart', title: 'Render your first figure' },
   { id: 'guide-icons', title: 'Use an icon pack' },
+  { id: 'guide-themes', title: 'Make a custom theme' },
   { id: 'guide-motion', title: 'Animate a story' },
   { id: 'guide-export', title: 'Export a figure' },
   { id: 'guide-slidev', title: 'Present with Slidev' },
@@ -105,6 +106,23 @@ export function ProbeFigure() {
 }`}</Code>
             <p>Pass the same <code>iconPacks</code> to <code>SpecFigure</code> to use <code>lab:probe</code> in JSON. Give icons nearby text labels. Use <code>{'<Footer>{streamlineIconCredit}</Footer>'}</code> in custom diagrams with bundled Streamline art so credit survives PNG export.</p>
             <p><a href="#gallery" onClick={() => openStudy('cache-aside')}>See the built-in and custom icons in Cache hit and miss ↑</a></p>
+          </article>
+
+          <article id="guide-themes" aria-labelledby="guide-themes-title">
+            <h3 id="guide-themes-title">Make a custom theme</h3>
+            <p>Start from a built-in theme and override the colors or fonts you want to change. Choose <strong>Dusk (custom)</strong> in the Paper menu above to see a complete example applied to every study.</p>
+            <Code label="A custom theme file">{`{
+  "extends": "night",
+  "paper": "#1c1f2e",
+  "surface": "#242838",
+  "red": "#ffa48f",
+  "heading": "Inter, sans-serif"
+}`}</Code>
+            <p>A theme can set <code>paper</code>, <code>surface</code>, <code>ink</code>, <code>muted</code>, <code>grid</code>, <code>rule</code>, the <code>red</code>, <code>blue</code> and <code>green</code> accents, the <code>highlight</code> marker, four washes, and the <code>heading</code>, <code>body</code>, <code>ui</code> and <code>mono</code> font stacks. Colors are hex values. Unknown keys are rejected.</p>
+            <Code label="Check a theme and render with it">{`npm exec -- fieldnotes theme brand.json
+npm exec -- fieldnotes render release.json --theme brand.json`}</Code>
+            <p>The check measures every text color against the backgrounds it appears on and fails below 4.5:1. In React, pass the JSON through <code>parseTheme</code> and give the result to a figure’s <code>theme</code> prop. Exports embed Caveat and Newsreader only, so other fonts render where they’re installed.</p>
+            <p><a href={`${sampleSource}/themes/dusk.json`}>Read the Dusk theme</a></p>
           </article>
 
           <article id="guide-motion" aria-labelledby="guide-motion-title">

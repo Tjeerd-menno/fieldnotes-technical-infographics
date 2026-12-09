@@ -37,6 +37,9 @@ test('offline gallery, nine studies, keyboard navigation and a persisted theme',
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
   await page.reload();
   await expect(page.getByLabel('Theme', { exact: true })).toHaveValue('night');
+  await page.getByLabel('Theme', { exact: true }).selectOption('dusk');
+  await expect(page.locator('[data-notebook] > rect').first()).toHaveAttribute('fill', '#1c1f2e');
+  await page.getByLabel('Theme', { exact: true }).selectOption('night');
   expect(await page.evaluate(async () => {
     await document.fonts.ready;
     return document.fonts.check('700 26px Caveat') && document.fonts.check('26px Newsreader');

@@ -65,3 +65,94 @@ export const themes: Readonly<Record<ThemeName, Readonly<Theme>>> = {
 export function isThemeName(value: unknown): value is ThemeName {
   return typeof value === 'string' && Object.hasOwn(themes, value);
 }
+
+/** Color tokens a custom theme can set, as `#rgb` or `#rrggbb`. */
+export const themeColorTokens = [
+  'paper', 'surface', 'ink', 'muted', 'grid', 'rule', 'red', 'blue', 'green',
+  'highlight', 'wash', 'blueWash', 'redWash', 'greenWash'
+] as const satisfies readonly (keyof Theme)[];
+/** Font stacks a custom theme can set. Only Caveat and Newsreader are embedded in exports. */
+export const themeFontTokens = ['heading', 'body', 'ui', 'mono'] as const satisfies readonly (keyof Theme)[];
+
+export type ThemeColorToken = typeof themeColorTokens[number];
+export type ThemeFontToken = typeof themeFontTokens[number];
+
+/** A custom theme: a built-in base plus the tokens it overrides. */
+export type ThemeSource = Partial<Theme> & { extends?: ThemeName };
+
+const hexColor = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+// Font stacks end up in SVG attributes and CSS custom properties, so keep them to plain names.
+const fontStack = /^[\p{L}\p{N} ,"'_.-]{1,200}$/u;
+
+/**
+ * Validate a custom theme from JSON or code and complete it from its base theme.
+ * `extends` names the built-in base and defaults to `paper`. Unknown keys are rejected.
+ */
+export function parseTheme(value: unknown): Readonly<Theme> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new TypeError('Theme must be an object');
+  }
+  const input = value as Record<string, unknown>;
+  const base = input.extends ?? 'paper';
+  if (!isThemeName(base)) {
+    throw new TypeError(`extends must be one of ${Object.keys(themes).join(', ')}`);
+  }
+  const theme: Theme = { ...themes[base] };
+  for (const [key, token] of Object.entries(input)) {
+    if (key === 'extends') continue;
+    if ((themeColorTokens as readonly string[]).includes(key)) {
+      if (typeof token !== 'string' || !hexColor.test(token.trim())) {
+        throw new TypeError(`${key} must be a hex color such as #1f2a44`);
+      }
+      const hex = token.trim().toLowerCase();
+      theme[key as ThemeColorToken] = hex.length === 4
+        ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex;
+    } else if ((themeFontTokens as readonly string[]).includes(key)) {
+      if (typeof token !== 'string' || !fontStack.test(token.trim())) {
+        throw new TypeError(`${key} must be a font stack such as "Inter, sans-serif"`);
+      }
+      theme[key as ThemeFontToken] = token.trim();
+    } else {
+      throw new TypeError(`Unknown theme token "${key}". Use extends, ${[...themeColorTokens, ...themeFontTokens].join(', ')}`);
+    }
+  }
+  return Object.freeze(theme);
+}
+
+function luminance(hex: string) {
+  const channels = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+/** WCAG 2 contrast ratio between two `#rrggbb` colors. */
+export function contrastRatio(foreground: string, background: string) {
+  const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+export type ThemeContrastCheck = {
+  foreground: ThemeColorToken;
+  background: ThemeColorToken;
+  ratio: number;
+  minimum: number;
+  ok: boolean;
+};
+
+const textTokens = ['ink', 'muted', 'red', 'blue', 'green'] as const;
+const textBackgrounds = ['paper', 'surface', 'wash', 'blueWash', 'redWash', 'greenWash'] as const;
+
+/**
+ * Check every color pair that Fieldnotes draws text with against WCAG AA (4.5:1).
+ * Text tokens sit on paper, cards and washes; headings sit on the highlight marker.
+ */
+export function checkThemeContrast(theme: Pick<Theme, ThemeColorToken>): ThemeContrastCheck[] {
+  const pairs: [ThemeColorToken, ThemeColorToken][] = [
+    ...textTokens.flatMap(fg => textBackgrounds.map(bg => [fg, bg] as [ThemeColorToken, ThemeColorToken])),
+    ['ink', 'highlight']
+  ];
+  return pairs.map(([foreground, background]) => {
+    const ratio = contrastRatio(theme[foreground], theme[background]);
+    return { foreground, background, ratio: Math.floor(ratio * 100) / 100, minimum: 4.5, ok: ratio >= 4.5 };
+  });
+}
