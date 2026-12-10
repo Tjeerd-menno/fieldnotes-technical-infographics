@@ -1,0 +1,19 @@
+{
+  "format": "projections.renderer",
+  "version": 0,
+  "name": "fieldnotes-workflow",
+  "title": "Fieldnotes graph",
+  "handles": [],
+  "comparisonModes": [
+    "diff",
+    "animated"
+  ],
+  "accepts": [
+    {
+      "schema": "dag/v0"
+    },
+    {
+      "schema": "graph/v0"
+    }
+  ]
+}

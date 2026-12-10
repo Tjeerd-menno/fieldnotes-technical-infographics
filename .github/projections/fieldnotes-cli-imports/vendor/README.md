@@ -1,0 +1,1 @@
+`es-module-lexer.mjs` is the minimal distribution from `es-module-lexer` 2.3.2, available as `dist/lexer.minimal.js` in the npm package. Its MIT license accompanies the copy. Projections uses it to read imports from historical Git revisions without installing their dependencies or evaluating their modules.

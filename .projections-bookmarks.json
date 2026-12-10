@@ -1,0 +1,20 @@
+{
+  "format": "projections.bookmarks",
+  "version": 0,
+  "bookmarks": [
+    {
+      "id": "cli-custom-themes",
+      "title": "Wire custom themes into the CLI",
+      "projectionId": "fieldnotes-cli-imports",
+      "before": "3dcbed342c61c1e866d90367d4d4a40a22af8ad5",
+      "after": "277da795fdfe77ce76f7a8419dc591bac7783f21"
+    },
+    {
+      "id": "cli-introduction",
+      "title": "Introduce the process CLI",
+      "projectionId": "fieldnotes-cli-imports",
+      "before": "6c81f7397a9dce260c4eea29a466e4565a492713",
+      "after": "c900be1b68308595e9098e5eb2d92882e39e1600"
+    }
+  ]
+}

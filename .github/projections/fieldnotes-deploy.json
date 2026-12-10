@@ -1,0 +1,15 @@
+{
+  "id": "fieldnotes-deploy",
+  "title": "Verify Fieldnotes",
+  "extractor": "github-actions-jobs",
+  "inputs": { "workflowPath": ".github/workflows/verify.yml" },
+  "renderer": {
+    "bundle": ".github/projections/fieldnotes-deploy/renderer/dist",
+    "sources": [
+      ".github/projections/fieldnotes-deploy/renderer/src",
+      ".github/projections/fieldnotes-deploy/renderer/package.json",
+      ".github/projections/fieldnotes-deploy/renderer/vite.config.ts",
+      "packages/infographics"
+    ]
+  }
+}
