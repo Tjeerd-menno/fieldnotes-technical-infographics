@@ -12,11 +12,17 @@ $repo = 'Tjeerd-menno/fieldnotes-technical-infographics'
 $run = Join-Path ([IO.Path]::GetTempPath()) "fieldnotes-mxc-$([guid]::NewGuid().ToString('N').Substring(0, 8))"
 $assets = New-Item -ItemType Directory -Path (Join-Path $run 'assets') -Force
 $fixture = Join-Path $PSScriptRoot 'release-smoke'
-$library = "fieldnotes-infographics-$($ReleaseTag.Substring(1)).tgz"
+$version = $ReleaseTag.Substring(1)
+$scopedLibrary = "fieldnotes-ti-infographics-$version.tgz"
+$legacyLibrary = "fieldnotes-infographics-$version.tgz"
 Write-Host "Release smoke test output: $run"
 
-gh release download $ReleaseTag --repo $repo --dir $assets.FullName --pattern fieldnotes-plugin.zip --pattern fieldnotes-slidev-starter.zip --pattern $library
+gh release download $ReleaseTag --repo $repo --dir $assets.FullName --pattern fieldnotes-plugin.zip --pattern fieldnotes-slidev-starter.zip --pattern $scopedLibrary --pattern $legacyLibrary
 if ($LASTEXITCODE -ne 0) { throw "Could not download the three assets for $ReleaseTag." }
+$libraries = @(Get-ChildItem -LiteralPath $assets.FullName -Name -File -Filter '*.tgz')
+if ($libraries.Count -ne 1) { throw "Expected one Fieldnotes library tarball for $ReleaseTag." }
+$library = $libraries[0]
+$libraryPackage = if ($library -ceq $scopedLibrary) { '@fieldnotes-ti/infographics' } else { '@fieldnotes/infographics' }
 Get-ChildItem -LiteralPath $assets.FullName -File | ForEach-Object {
     Write-Host "$($_.Name) SHA256 $((Get-FileHash -LiteralPath $_.FullName).Hash)"
 }
@@ -31,7 +37,7 @@ if ($manifest.name -cne 'fieldnotes' -or "v$($manifest.version)" -cne $ReleaseTa
 }
 
 $starter = Get-Content -Raw -LiteralPath (Join-Path $project 'package.json') | ConvertFrom-Json
-if ($starter.dependencies.'@fieldnotes/infographics' -cnotin @("file:$library", "file:./$library") -or
+if ($starter.dependencies.$libraryPackage -cnotin @("file:$library", "file:./$library") -or
     (Get-FileHash -LiteralPath (Join-Path $project $library)).Hash -cne
     (Get-FileHash -LiteralPath (Join-Path $assets.FullName $library)).Hash) {
     throw 'The Slidev starter must install the same library tarball attached to the release.'
@@ -52,7 +58,9 @@ try {
     if ($LASTEXITCODE -ne 0 -or $probe -cnotcontains 'MXC_OK') { throw 'The native Windows MXC preflight failed.' }
 
     # MXC gives child processes a different LocalAppData directory.
-    $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $env:LOCALAPPDATA 'ms-playwright'
+    if (!$env:PLAYWRIGHT_BROWSERS_PATH) {
+        $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $env:LOCALAPPDATA 'ms-playwright'
+    }
     $browserPathConfig = 'shell_environment_policy.set.PLAYWRIGHT_BROWSERS_PATH=' +
         (ConvertTo-Json -InputObject $env:PLAYWRIGHT_BROWSERS_PATH -Compress)
     npm.cmd ci
