@@ -1,6 +1,6 @@
 {
-  "name": "@fieldnotes/infographics",
-  "version": "0.4.1",
+  "name": "@fieldnotes-ti/infographics",
+  "version": "0.4.2",
   "type": "module",
   "bin": {
     "fieldnotes": "bin/fieldnotes.mjs"

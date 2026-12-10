@@ -4,16 +4,16 @@
 
 For a process JSON destined for Markdown or Slidev, use the installed Fieldnotes CLI from the documentation repository. Run `npm exec -- fieldnotes validate process.json --json`, correct any reported field, then run `npm exec -- fieldnotes render process.json --out docs/figures/my-process --json`. Use the returned `files` paths to inspect the manual and exercise the slide. Edit the JSON to revise both outputs. The CLI ships in the library tarball built with `npm pack`.
 
-In the Fieldnotes repository, use `packages/infographics` and the figures in `examples/`. In another React 19 project, check its manifest for `@fieldnotes/infographics`. If it needs the library, use a verified project tarball or run `npm ci` and `npm pack` in a separate Fieldnotes checkout, then install the tarball in the target project when dependency changes are in scope. Use the existing project entry point to render the figure. If you have no renderer and cannot add it, deliver the source and identify which renders you could exercise. [Fieldnotes repository and authoring guide](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#author-a-figure)
+In the Fieldnotes repository, use `packages/infographics` and the figures in `examples/`. In another React 19 project, check its manifest for the installed Fieldnotes package and use that name in imports. If the project needs the library and dependency changes are in scope, run `npm install @fieldnotes-ti/infographics`. Use the existing project entry point to render the figure. If you have no renderer and cannot add it, deliver the source and identify which renders you could exercise. [Fieldnotes repository and authoring guide](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#author-a-figure)
 
 ## Define and render
 
-Treat external JSON as unknown and pass it to `parseFigure` from `@fieldnotes/infographics/core`. Both kinds need a lowercase hyphenated `id`, a `title`, and an accessible `description`. A `process` needs `steps` with `label` and `caption`. A `bars` definition needs a `unit` and `data` with `label` and finite, non-negative `value`. For example:
+Treat external JSON as unknown and pass it to `parseFigure` from `@fieldnotes-ti/infographics/core`. Both kinds need a lowercase hyphenated `id`, a `title`, and an accessible `description`. A `process` needs `steps` with `label` and `caption`. A `bars` definition needs a `unit` and `data` with `label` and finite, non-negative `value`. For example:
 
 ```tsx
-import { parseFigure } from '@fieldnotes/infographics/core';
-import { SpecFigure } from '@fieldnotes/infographics';
-import '@fieldnotes/infographics/fonts.css';
+import { parseFigure } from '@fieldnotes-ti/infographics/core';
+import { SpecFigure } from '@fieldnotes-ti/infographics';
+import '@fieldnotes-ti/infographics/fonts.css';
 
 const spec = parseFigure({
   kind: 'process',
@@ -37,7 +37,7 @@ Use `Reveal` for important changes and `usePlayback` for optional timed steps. K
 
 ## Apply a project theme
 
-When the project has a Fieldnotes theme JSON, or the user asks for brand colors, write or reuse a theme file that sets `extends` and only the tokens that change: colors, fonts, `marker` for heading emphasis, `background` and `gridSize` for the paper, `strokeWidth`, `roughness`, `hatchGap` and `cornerRadius` for lines and cards, and `headingScale` or `bodyScale` when a wider font needs to fit the layout. Inspect every label after changing fonts. Run `npm exec -- fieldnotes theme <file> --json` and fix every pair it reports before rendering. Render process JSON with `--theme <file>`. In React, pass the file through `parseTheme` from `@fieldnotes/infographics/core` and give the result to the figure's `theme` prop. Keep using theme tokens in custom compositions rather than literal colors, so the figure follows the theme. [Custom theme guide](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#make-a-custom-theme)
+When the project has a Fieldnotes theme JSON, or the user asks for brand colors, write or reuse a theme file that sets `extends` and only the tokens that change: colors, fonts, `marker` for heading emphasis, `background` and `gridSize` for the paper, `strokeWidth`, `roughness`, `hatchGap` and `cornerRadius` for lines and cards, and `headingScale` or `bodyScale` when a wider font needs to fit the layout. Inspect every label after changing fonts. Run `npm exec -- fieldnotes theme <file> --json` and fix every pair it reports before rendering. Render process JSON with `--theme <file>`. In React, pass the file through `parseTheme` from `@fieldnotes-ti/infographics/core` and give the result to the figure's `theme` prop. Keep using theme tokens in custom compositions rather than literal colors, so the figure follows the theme. [Custom theme guide](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#make-a-custom-theme)
 
 ## Use icons in a diagram
 
@@ -45,7 +45,7 @@ Add an optional `icon` reference such as `streamline-ultimate-color:database-1` 
 
 ## Export and verify
 
-Export the complete `staticMode` figure with `createGraphicBlob` from `@fieldnotes/infographics/export`, passing the SVG from your own React tree. Use an SVG for editable artwork, HTML for a standalone reading copy, or PNG for raster output. In Fieldnotes, `npm run verify` builds, tests, and batch-exports the gallery. In a consuming app, exercise the actual route that embeds the figure. Inspect text alternatives, diagram boundaries, captions, and the requested output formats.
+Export the complete `staticMode` figure with `createGraphicBlob` from `@fieldnotes-ti/infographics/export`, passing the SVG from your own React tree. Use an SVG for editable artwork, HTML for a standalone reading copy, or PNG for raster output. In Fieldnotes, `npm run verify` builds, tests, and batch-exports the gallery. In a consuming app, exercise the actual route that embeds the figure. Inspect text alternatives, diagram boundaries, captions, and the requested output formats.
 
 ## Present with Slidev
 

@@ -12,7 +12,7 @@ Fieldnotes by Tjeerd-menno Douma is an illustrated gallery and a React and SVG t
 
 ## Author a figure
 
-Use the `technical-infographics` skill for an editable visual explanation grounded in source material. For structured input, validate it with `parseFigure` from `@fieldnotes/infographics/core` and render the result with `SpecFigure`. For custom SVG compositions, use a `Story` with `StoryFigure` from `@fieldnotes/infographics`. Put the full explanation in accessible text, and keep a complete static frame available for export.
+Use the `technical-infographics` skill for an editable visual explanation grounded in source material. For structured input, validate it with `parseFigure` from `@fieldnotes-ti/infographics/core` and render the result with `SpecFigure`. For custom SVG compositions, use a `Story` with `StoryFigure` from `@fieldnotes-ti/infographics`. Put the full explanation in accessible text, and keep a complete static frame available for export.
 
 - [Installation and sample agent prompt](https://raw.githubusercontent.com/Tjeerd-menno/fieldnotes-technical-infographics/main/plugins/fieldnotes/README.md)
 - [Agent guide and documentation index](./llms.txt)

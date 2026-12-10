@@ -47,7 +47,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/fieldnotes-npm"
           npm pack --pack-destination "$RUNNER_TEMP/fieldnotes-npm"
-          FIELDNOTES_PACKAGE_TARBALL="$RUNNER_TEMP/fieldnotes-npm/fieldnotes-infographics-${RELEASE_VERSION}.tgz" npm run test:cli
+          FIELDNOTES_PACKAGE_TARBALL="$RUNNER_TEMP/fieldnotes-npm/fieldnotes-ti-infographics-${RELEASE_VERSION}.tgz" npm run test:cli
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: fieldnotes-npm
@@ -71,4 +71,4 @@ jobs:
       - name: Publish the tested tarball
         env:
           RELEASE_VERSION: ${{ inputs.version }}
-        run: npm publish "./fieldnotes-infographics-${RELEASE_VERSION}.tgz" --ignore-scripts
+        run: npm publish "./fieldnotes-ti-infographics-${RELEASE_VERSION}.tgz" --ignore-scripts
