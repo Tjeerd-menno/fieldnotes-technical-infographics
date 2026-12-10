@@ -126,7 +126,7 @@ Upload the plugin ZIP, React library tarball, and Slidev starter ZIP to the GitH
 pwsh -NoProfile -File ./scripts/verify-release-windows.ps1 -ReleaseTag v0.4.1
 ```
 
-The script downloads the three release assets, prints their SHA-256 hashes, and exposes the packaged skill in a fresh project. Codex uses MXC with `workspace-write` to author, type-check, build, and export a new deck. It also runs the Chromium smoke check against the built site, which checks three slides, click reveals, rewind, reduced motion, and the PDF. The script rechecks the generated deck independently and keeps the Codex transcript and deck in the printed temporary directory.
+The script downloads the three release assets, prints their SHA-256 hashes, and exposes the packaged skill in a fresh project. Codex uses MXC with `workspace-write` to author, type-check, build, and export a new deck. The outer script runs the independent Chromium check over loopback on the Windows host. It checks three slides, click reveals, rewind, reduced motion, and the PDF. The script keeps the Codex transcript and deck in the printed temporary directory.
 
 Wait for `PASS` before publishing those assets. Run the check again if any asset changes. Run it on a Windows 11 host with MXC available under the device's policy. [Windows MXC guide](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/#guide-windows-mxc) · [Codex Windows compatibility](https://learn.chatgpt.com/docs/windows/windows-sandbox#mxc-compatibility)
 

@@ -84,8 +84,7 @@ On the second slide embed an accessible SVG named Publishing workflow diagram.
 Initially show Draft, then reveal Review and Publish on successive clicks. Rewind must hide the last reveal.
 Leave the starter dependencies, BRIEF.md, and browser-check.mjs as supplied.
 After authoring, run npm run check, npm run build, and npm run export -- --output smoke-deck.pdf.
-Run node browser-check.mjs yourself. It serves the production deck on loopback and checks real Chromium playback and the PDF.
-Fix any failures and rerun the affected checks before reporting the result.
+Fix any failures and rerun the affected commands before reporting the result.
 '@
     $prompt | codex -c windows.sandbox=mxc -a never exec --ignore-user-config -c $browserPathConfig --ephemeral --skip-git-repo-check -s workspace-write --color never --json - |
         Tee-Object -FilePath $events | Out-Null
@@ -104,9 +103,6 @@ Fix any failures and rerun the affected checks before reporting the result.
             throw "Codex did not complete the required command matching $pattern. See $events."
         }
     }
-    if (!($commands | Where-Object { $_.command -match 'node\s+browser-check\.mjs' -and $_.aggregated_output -match '(?m)^SLIDEV_OK:' })) {
-        throw "Codex did not run the passing Chromium check. See $events."
-    }
     if ((Get-FileHash -LiteralPath 'slides.md').Hash -ceq $originalSlides -or
         !(Test-Path -LiteralPath 'figures/publishing.tsx' -PathType Leaf)) {
         throw 'Codex did not author a new deck and its Fieldnotes figure.'
@@ -115,6 +111,7 @@ Fix any failures and rerun the affected checks before reporting the result.
         throw 'The Chromium check changed during authoring.'
     }
 
+    # The browser check needs loopback, which MXC policy can deny to Codex child commands.
     node browser-check.mjs
     if ($LASTEXITCODE -ne 0) { throw 'Independent verification of the generated deck failed.' }
     Write-Host "PASS $ReleaseTag Windows MXC release smoke test. Evidence: $run"
