@@ -116,6 +116,8 @@ Keep Playwright CLI snapshots in `.playwright-cli/` and test traces in `test-res
 
 The [verification workflow](.github/workflows/verify.yml) uploads the plugin ZIP and the React library tarball as build artifacts.
 
+Set the release version in all four [plugin manifests](plugins/fieldnotes/). The Slidev starter ZIP must include and install a local copy of the same library tarball attached to the GitHub release.
+
 ### Verify a release on Windows MXC
 
 Upload the plugin ZIP, React library tarball, and Slidev starter ZIP to the GitHub draft release. On a compatible Windows 11 host, sign in with `gh auth login` and `codex login` and use PowerShell 7, a current Codex CLI, and Node.js 24 LTS. Run from this checkout, substituting the candidate tag.
