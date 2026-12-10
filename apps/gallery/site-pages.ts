@@ -3,6 +3,7 @@ import { themes } from '../../packages/infographics/theme.ts';
 
 const repository = 'https://github.com/Tjeerd-menno/fieldnotes-technical-infographics';
 const markdownType = 'text/markdown';
+const favicon = 'favicon.ico';
 
 const trustPages = {
   about: {
@@ -56,6 +57,7 @@ function documentPage(
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="${description}">
     ${canonical ? `<link rel="canonical" href="${canonical}">` : '<meta name="robots" content="noindex">'}
+    <link rel="icon" href="${home}${favicon}">
     <link rel="describedby" href="${home}llms.txt">
     <title>${title}</title>
     <style>${pageStyle}</style>
@@ -126,12 +128,14 @@ export function sitePages({ projectionsOnly = false } = {}): Plugin {
       };
       if (path === '/projections/index.html' || path === '/projections/') {
         return [
+          { tag: 'link', attrs: { rel: 'icon', href: `../${favicon}` }, injectTo: 'head' },
           { tag: 'link', attrs: { rel: 'canonical', href: `${homepage}projections/` }, injectTo: 'head' },
           { tag: 'link', attrs: { rel: 'describedby', href: '../llms.txt' }, injectTo: 'head' },
           overviewStyle
         ];
       }
       return [
+        { tag: 'link', attrs: { rel: 'icon', href: `./${favicon}` }, injectTo: 'head' },
         { tag: 'link', attrs: { rel: 'canonical', href: homepage }, injectTo: 'head' },
         { tag: 'link', attrs: { rel: 'alternate', type: markdownType, href: './index.md' }, injectTo: 'head' },
         { tag: 'link', attrs: { rel: 'describedby', href: './llms.txt' }, injectTo: 'head' },
