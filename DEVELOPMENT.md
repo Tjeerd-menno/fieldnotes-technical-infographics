@@ -18,6 +18,8 @@ To try a library build in another React 19 project, run `npm ci` and `npm pack` 
 
 To test a plugin branch in an agent host, [install the plugin from your checkout](plugins/fieldnotes/README.md#install-from-a-checkout).
 
+Run `agy plugin validate ./plugins/fieldnotes` to check the Antigravity manifest and its bundled skill. Antigravity reports that its dedicated manifest takes precedence over the shared root manifest. [Antigravity plugin validation](https://antigravity.google/docs/build-plugins/#validate-and-test-locally-agy-plugin-validate)
+
 ## Repository layout
 
 ```text

@@ -23,6 +23,9 @@ describe('Fieldnotes plugin packaging', () => {
     expect(readJson<Manifest>(join(plugin, '.codex-plugin/plugin.json'))).toMatchObject({
       ...identity, skills: './skills/'
     });
+    expect(readJson<Manifest>(join(plugin, '.antigravity-plugin/plugin.json'))).toMatchObject({
+      ...identity, $schema: 'https://antigravity.google/schemas/v1/plugin.json', displayName: 'Fieldnotes'
+    });
   });
 
   it('lets both marketplaces resolve the same packaged skill', () => {

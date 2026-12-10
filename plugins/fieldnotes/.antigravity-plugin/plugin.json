@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "fieldnotes",
+  "displayName": "Fieldnotes",
+  "version": "0.4.1",
+  "description": "Create editable editorial technical infographics and animated visual explanations with Fieldnotes.",
+  "author": {
+    "name": "Fieldnotes"
+  },
+  "homepage": "https://github.com/Tjeerd-menno/fieldnotes-technical-infographics",
+  "repository": "https://github.com/Tjeerd-menno/fieldnotes-technical-infographics"
+}
