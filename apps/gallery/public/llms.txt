@@ -14,7 +14,7 @@ For process JSON in a documentation repository, the packaged Fieldnotes CLI can 
 
 - [Gallery overview](index.md): Browse field-study topics, authoring entry points, and available exports.
 - [Plugin installation](https://raw.githubusercontent.com/Tjeerd-menno/fieldnotes-technical-infographics/main/plugins/fieldnotes/README.md): Install in Codex, Claude Code, or GitHub Copilot and see a sample prompt.
-- [Authoring guide](https://raw.githubusercontent.com/Tjeerd-menno/fieldnotes-technical-infographics/main/README.md): Find the figure APIs, worked examples, and build and export commands.
+- [Authoring guide](https://raw.githubusercontent.com/Tjeerd-menno/fieldnotes-technical-infographics/main/README.md): Find installation instructions, figure APIs, worked examples, and export options.
 - [Skill instructions](https://raw.githubusercontent.com/Tjeerd-menno/fieldnotes-technical-infographics/main/plugins/fieldnotes/skills/technical-infographics/SKILL.md): Follow the source, layout, rendering, and verification workflow.
 
 ## Optional

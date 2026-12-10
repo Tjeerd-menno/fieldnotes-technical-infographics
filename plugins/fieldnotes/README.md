@@ -30,13 +30,7 @@ If Codex CLI reports `registered Core process has no package identity`, launch i
 codex -c windows.sandbox=mxc --sandbox workspace-write
 ```
 
-The automated verification used the exact command below in the extracted Slidev starter. The prompt was piped to Codex on standard input.
-
-```powershell
-codex -c windows.sandbox=mxc -a never exec --ephemeral --skip-git-repo-check -s workspace-write --color never --json -
-```
-
-On the tested Windows host, the MXC sandbox allowed a write inside the workspace and denied a write to a sibling folder with `EPERM`. In one run, Codex CLI 0.174.0 loaded the Fieldnotes v0.4.0 `technical-infographics` skill, authored a three-slide deck and SVG figure, and passed `npm run check` and `npm run build`. Codex served the deck locally and verified both click reveals, rewind, and reduced motion in Chromium with zero page errors. It also exported the three-page PDF. [Windows MXC guide on GitHub Pages](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/#guide-windows-mxc)
+For usage examples, see the [Windows MXC guide](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/#guide-windows-mxc).
 
 ## GitHub Copilot
 
@@ -49,7 +43,7 @@ In VS Code, use **Chat: Plugins**, add the same GitHub repository as a marketpla
 
 ## Install from a checkout
 
-Check out the desired revision and pass its absolute path to the host's `plugin marketplace add` command in place of the GitHub repository above. Install the same plugin ID. This is also how you try a branch before it merges.
+Check out the desired revision and pass its absolute path to the host's `plugin marketplace add` command in place of the GitHub repository above. Install the same plugin ID.
 
 ## Author a figure
 
