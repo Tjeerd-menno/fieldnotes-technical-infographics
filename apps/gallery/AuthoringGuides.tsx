@@ -200,7 +200,7 @@ export function downloadFigure(svg: SVGSVGElement) {
 
           <article id="guide-agent-prompts" aria-labelledby="guide-agent-prompts-title">
             <h3 id="guide-agent-prompts-title">Agent skill prompts</h3>
-            <p>Install the Fieldnotes plugin in Claude Code, Codex, or GitHub Copilot. Paste a prompt into a new agent session and replace the example paths with your own files. <a href={pluginGuide}>Plugin installation guide</a></p>
+            <p>Install the Fieldnotes plugin in Claude Code, Codex, GitHub Copilot, or Google Antigravity. Paste a prompt into a new agent session and replace the example paths with your own files. <a href={pluginGuide}>Plugin installation guide</a></p>
             {agentPrompts.map(({ title, request }) => (
               <section key={title} className="agent-prompt">
                 <h4>{title}</h4>

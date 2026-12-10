@@ -14,7 +14,7 @@ Fieldnotes is a React and SVG framework for drawing annotated figures that expla
 
 ## Install the agent plugin
 
-Install Fieldnotes in Claude Code, Codex, or GitHub Copilot from this repository's marketplace. The `technical-infographics` skill walks the agent from the source material to a laid-out, animated, exported figure. The [plugin installation guide](plugins/fieldnotes/README.md) includes commands, desktop options, and a sample prompt.
+Install Fieldnotes in Claude Code, Codex, GitHub Copilot, or Google Antigravity. The `technical-infographics` skill walks the agent from the source material to a laid-out, animated, exported figure. The [plugin installation guide](plugins/fieldnotes/README.md) includes commands for each host and a sample prompt.
 
 ## Install the React library
 

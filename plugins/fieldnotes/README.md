@@ -41,9 +41,23 @@ copilot plugin install fieldnotes@fieldnotes-plugins
 
 In VS Code, use **Chat: Plugins**, add the same GitHub repository as a marketplace, and install **Fieldnotes**. VS Code can also discover plugins installed through Copilot CLI. Ask for the `technical-infographics` skill in a Copilot agent session. [Copilot CLI plugin installation](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-finding-installing) · [VS Code agent plugins](https://code.visualstudio.com/docs/agent-customization/agent-plugins)
 
+## Google Antigravity
+
+With the Antigravity CLI installed, clone the Fieldnotes repository and install the plugin directory.
+
+```sh
+git clone https://github.com/Tjeerd-menno/fieldnotes-technical-infographics.git
+cd fieldnotes-technical-infographics
+agy plugin install ./plugins/fieldnotes
+```
+
+Start `agy` in the project where you want to author a figure and ask for the `technical-infographics` skill. Run `agy plugin list` to check the installation.
+
+For a workspace-only install in the Antigravity App or IDE, copy the `plugins/fieldnotes` directory to `.agents/plugins/fieldnotes` in your project. [Antigravity plugin documentation](https://antigravity.google/docs/plugins/)
+
 ## Install from a checkout
 
-Check out the desired revision and pass its absolute path to the host's `plugin marketplace add` command in place of the GitHub repository above. Install the same plugin ID.
+In Claude Code, Codex, or GitHub Copilot, pass the absolute checkout path to the host's `plugin marketplace add` command, then install the same plugin ID. In Antigravity, run `agy plugin install ./plugins/fieldnotes` from the checkout root.
 
 ## Author a figure
 

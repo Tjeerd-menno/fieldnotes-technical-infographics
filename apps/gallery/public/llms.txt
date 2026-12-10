@@ -13,7 +13,7 @@ Install the Fieldnotes plugin using the installation guide, then ask your coding
 For process JSON in a documentation repository, the packaged Fieldnotes CLI can validate input and render the Markdown figure and click-through slide. See [CLI installation and usage](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#use-one-process-in-a-manual-and-a-slide). To match a brand or house style, define a [custom theme](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#make-a-custom-theme) in JSON, check its contrast with `fieldnotes theme`, and pass it to `render --theme` or `parseTheme`.
 
 - [Gallery overview](index.md): Browse field-study topics, authoring entry points, and available exports.
-- [Plugin installation](https://raw.githubusercontent.com/Tjeerd-menno/fieldnotes-technical-infographics/main/plugins/fieldnotes/README.md): Install in Codex, Claude Code, or GitHub Copilot and see a sample prompt.
+- [Plugin installation](https://raw.githubusercontent.com/Tjeerd-menno/fieldnotes-technical-infographics/main/plugins/fieldnotes/README.md): Install in Codex, Claude Code, GitHub Copilot, or Google Antigravity and see a sample prompt.
 - [Authoring guide](https://raw.githubusercontent.com/Tjeerd-menno/fieldnotes-technical-infographics/main/README.md): Find installation instructions, figure APIs, worked examples, and export options.
 - [Skill instructions](https://raw.githubusercontent.com/Tjeerd-menno/fieldnotes-technical-infographics/main/plugins/fieldnotes/skills/technical-infographics/SKILL.md): Follow the source, layout, rendering, and verification workflow.
 
