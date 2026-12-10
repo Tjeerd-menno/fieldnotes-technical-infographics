@@ -3,9 +3,9 @@ import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const gallery = resolve('dist/index.html');
+const galleries = ['dist/index.html', 'dist/projections/index.html'].map(path => resolve(path));
 const output = resolve('exports');
-await access(gallery);
+await Promise.all(galleries.map(path => access(path)));
 const exporter = await readFile(resolve('lib/export.js'));
 const exporterUrl = `data:text/javascript;base64,${exporter.toString('base64')}`;
 
@@ -17,6 +17,14 @@ try {
     offline: true,
     reducedMotion: 'reduce'
   });
+  let count = 0;
+  for (const gallery of galleries) count += await exportStudies(page, gallery);
+  console.log(`Exported ${count} files to ${output}`);
+} finally {
+  await browser.close();
+}
+
+async function exportStudies(page, gallery) {
   await page.goto(pathToFileURL(gallery).href);
   await page.evaluate(() => document.fonts.ready);
 
@@ -55,7 +63,5 @@ try {
       count += 4;
     }
   }
-  console.log(`Exported ${count} files to ${output}`);
-} finally {
-  await browser.close();
+  return count;
 }

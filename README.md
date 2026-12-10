@@ -93,7 +93,9 @@ For another documentation repository, copy [the PR workflow](.github/workflows/p
 
 #### Replay a workflow change from Git history
 
-In the gallery, select **Azure joins the deployment workflow** and press **Play story**. The first step shows the existing GitHub Pages path. The second draws the added Azure job and its dependency on verification. **SVG ↓** downloads the complete comparison from either step.
+The [GitHub Projections page](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/projections/) brings together the Azure workflow comparison, both CLI comparisons, and the guide to replay and export. After a local build, open `dist/projections/index.html` to use the page offline.
+
+On the Projections page, select **Azure joins the deployment workflow** and press **Play story**. The first step shows the existing GitHub Pages path. The second draws the added Azure job and its dependency on verification. **SVG ↓** downloads the complete comparison from either step.
 
 The gallery study reads a [captured comparison](examples/fieldnotes-deploy.comparison.json). The [custom Projections renderer](.github/projections/fieldnotes-deploy/renderer) renders the same workflow directly from the selected revisions. It uses GitHub Next Projections 0.4.0 and reads jobs, triggers, and declared dependencies from the [projection definition](.github/projections/fieldnotes-deploy.json). Use the viewer's **Animated** mode to replay any comparison of the workflow, or **Diff** to read the complete change.
 
@@ -121,7 +123,9 @@ Run `npm run test:projections` to exercise the renderer against three historical
 
 #### Replay changes to the CLI module graph
 
-Open the Fieldnotes gallery and choose **The first process CLI** or **Custom themes in the CLI**. The gallery bundles both captured comparisons for offline playback. Use **Play story** to replay the change or **SVG ↓** to download the complete graph from either step.
+On the **GitHub Projections** page, choose **The first process CLI** or **Custom themes in the CLI**. Use **Play story** to replay the change or **SVG ↓** to download the complete graph from either step.
+
+Choose **Inspect the CLI theme patch** to scroll from the full module graph to the added import and the exact Git diff for the two files it connects. The step buttons jump to each chapter. **Export SVG** downloads all three views in one figure using the selected theme.
 
 The [CLI imports projection](.github/projections/fieldnotes-cli-imports.json) uses the same Fieldnotes renderer as the deployment study. Each arrow points from a CLI module to the local module it imports. The saved comparisons show the introduction of the process CLI and the later addition of custom theme handling. The graph tracks relative imports and re-exports with literal paths between `.mjs` files in `bin/`, including literal `import()` calls. Changes inside a function only appear when they change those imports. The Fieldnotes launcher adds the same **Export SVG** action to these comparisons.
 

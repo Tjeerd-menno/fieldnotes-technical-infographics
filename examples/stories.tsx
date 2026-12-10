@@ -242,7 +242,10 @@ export const stories: readonly GalleryStory[] = [
   requestDelivery,
   observationAlert,
   cacheAside,
-  snapshotRecovery,
+  snapshotRecovery
+];
+
+export const projectionStories: readonly GalleryStory[] = [
   fieldnotesDeploy,
   cliIntroduction,
   cliCustomThemes
