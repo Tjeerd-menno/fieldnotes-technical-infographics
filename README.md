@@ -360,3 +360,7 @@ The graph paper, sparse annotation and step-by-step narrative borrow from [Micro
 Diagram Design is MIT licensed, with separate terms for its bundled icons. Its privacy policy covers Google Fonts requests and opt-in site fetching. Fieldnotes draws its own artwork in React and SVG and embeds its own fonts, so none of that applies here. [Third-party licenses](https://github.com/cathrynlavery/diagram-design/blob/main/THIRD_PARTY_LICENSES.md) · [Security policy](https://github.com/cathrynlavery/diagram-design/blob/main/SECURITY.md) · [Privacy policy](https://github.com/cathrynlavery/diagram-design/blob/main/PRIVACY.md) · [Node CI dependencies](https://github.com/cathrynlavery/diagram-design/blob/main/.github/ci/node/package.json) · [Python CI dependencies](https://github.com/cathrynlavery/diagram-design/blob/main/.github/ci/python/pyproject.toml)
 
 The library and gallery builds include third-party notices. Figure SVG and HTML exports include the bundled font license terms in their SVG metadata.
+
+## License
+
+The original Fieldnotes code, documentation, and examples are available under the [MIT License](LICENSE). Third-party material is covered by its own terms. The Streamline Ultimate Color icons use CC BY 4.0, Lucide icons use ISC with MIT terms for Feather-derived icons, and the Caveat and Newsreader fonts use SIL OFL 1.1. [Streamline](https://icon-sets.iconify.design/streamline-ultimate-color/) · [Lucide](https://github.com/lucide-icons/lucide/blob/main/LICENSE) · [SIL Open Font License](https://openfontlicense.org/)
