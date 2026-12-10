@@ -8,9 +8,11 @@ import dusk from '../../examples/themes/dusk.json';
 import drafting from '../../examples/themes/drafting.json';
 import circuit from '../../examples/themes/circuit.json';
 import { exportGraphic, type ExportFormat } from '../../packages/infographics/export';
-import { stories, type GalleryStory } from '../../examples/stories';
+import { projectionStories, stories, type GalleryStory } from '../../examples/stories';
 import { AuthoringGuides } from './AuthoringGuides';
+import { CliThemeDrillDown, cliThemeDrillDownId } from './CliThemeDrillDown';
 import { ReplayPlate } from './ReplayPlate';
+import { ProjectionsIntro, ProjectionsGuide } from './ProjectionsGuide';
 import '../../packages/infographics/fonts.css';
 import './styles.css';
 
@@ -87,6 +89,9 @@ function StoryCard({ story, theme }: { story: GalleryStory; theme: Theme }) {
         </div>
       </div>
       <p className="step-caption" aria-live={playback.playing ? 'off' : 'polite'}>{story.steps[playback.stage]}</p>
+      {story.id === 'cli-custom-themes' && (
+        <p className="story-drill-link"><a href={`#${cliThemeDrillDownId}`}>Explore the CLI theme change</a></p>
+      )}
       <details className="transcript">
         <summary>Read the figure</summary>
         <p>{story.description}</p>
@@ -138,7 +143,30 @@ function ScrollStudy({ theme }: { theme: Theme }) {
   ) : <AnimatedScrollStudy story={story} theme={theme} />;
 }
 
-function App() {
+function StudyCollection({ entries, story, select, theme }: {
+  entries: readonly GalleryStory[]; story: GalleryStory; select: (id: string) => void; theme: Theme
+}) {
+  return (
+    <div className="notebook-layout">
+      <nav className="study-index" aria-label="Field study index">
+        <ul>
+          {entries.map(entry => (
+            <li key={entry.id}>
+              <button data-study-id={entry.id} aria-pressed={entry.id === story.id} onClick={() => select(entry.id)}>
+                <span className="index-number">{entry.number}</span>
+                <span><span className="index-title">{entry.title}</span><span className="index-kind">{entry.kind}</span></span>
+                <span className="index-arrow" aria-hidden="true">↗</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <StoryCard key={story.id} story={story} theme={theme} />
+    </div>
+  );
+}
+
+function App({ projections }: { projections: boolean }) {
   const [themeName, setThemeName] = useState(() => {
     try {
       const value = localStorage.getItem('fieldnotes-theme');
@@ -147,8 +175,10 @@ function App() {
       return 'paper';
     }
   });
-  const [selected, setSelected] = useState(stories[0].id);
-  const story = stories.find(candidate => candidate.id === selected) ?? stories[0];
+  const entries = projections ? projectionStories : stories;
+  const [selected, setSelected] = useState(entries[0].id);
+  const story = entries.find(candidate => candidate.id === selected) ?? entries[0];
+  const home = projections ? '../' : './';
   const { theme } = galleryThemes[themeName];
   const themeStyles = Object.fromEntries(
     Object.entries(theme).map(([key, value]) => [`--${key}`, value])
@@ -172,13 +202,24 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="app" style={themeStyles} id="top">
-        <a className="skip" href="#gallery">Skip to field studies</a>
+        <a className="skip" href={projections ? '#comparisons' : '#gallery'}>Skip to {projections ? 'comparisons' : 'field studies'}</a>
         <header className="masthead shell">
-          <a href="#top" className="wordmark">Fieldnotes<span>.</span></a>
+          <a href={projections ? '../index.html' : '#top'} className="wordmark">Fieldnotes<span>.</span></a>
           <nav aria-label="Main navigation">
-            <a href="#gallery">Field studies</a>
-            <a href="#scroll">Scroll story</a>
-            <a href="#author">Guides</a>
+            {projections ? (
+              <>
+                <a href="../index.html#gallery">Field studies</a>
+                <a href="#top" aria-current="page">GitHub Projections</a>
+                <a href="#projections-guide">Projections guide</a>
+              </>
+            ) : (
+              <>
+                <a href="#gallery">Field studies</a>
+                <a href="./projections/index.html">GitHub Projections</a>
+                <a href="#scroll">Scroll story</a>
+                <a href="#author">Guides</a>
+              </>
+            )}
           </nav>
           <label className="theme">
             <span>Paper</span>
@@ -191,61 +232,67 @@ function App() {
           </label>
         </header>
         <main className="shell">
-          <section aria-labelledby="page-title" className="hero">
-            <div className="hero-text">
-              <p className="meta">Technical infographics as code</p>
-              <h1 id="page-title">Fieldnotes<br /><em>for how systems work.</em></h1>
-              <p className="hero-description">Annotated drawings of how technical systems behave, plus the React and SVG toolkit that drew them.</p>
-              <div className="hero-links">
-                <a className="primary-link" href="#gallery">Browse field studies <span aria-hidden="true">↓</span></a>
-                <a href="#author">Start authoring <span aria-hidden="true">↗</span></a>
-              </div>
-            </div>
-            <figure className="hero-plate">
-              <ReplayPlate theme={theme} />
-              <figcaption>Event sourcing · Rebuilding a view from recorded events</figcaption>
-            </figure>
-          </section>
+          {projections ? (
+            <>
+              <ProjectionsIntro />
+              <section id="comparisons" aria-labelledby="comparisons-title">
+                <div className="section-head">
+                  <h2 id="comparisons-title">Saved comparisons</h2>
+                  <p>Pick a change to replay. Open the transcript for the source revisions, or download the complete figure.</p>
+                </div>
+                <StudyCollection entries={entries} story={story} select={setSelected} theme={theme} />
+              </section>
+              <CliThemeDrillDown theme={theme} />
+              <ProjectionsGuide />
+            </>
+          ) : (
+            <>
+              <section aria-labelledby="page-title" className="hero">
+                <div className="hero-text">
+                  <p className="meta">Technical infographics as code</p>
+                  <h1 id="page-title">Fieldnotes<br /><em>for how systems work.</em></h1>
+                  <p className="hero-description">Annotated drawings of how technical systems behave, plus the React and SVG toolkit that drew them.</p>
+                  <div className="hero-links">
+                    <a className="primary-link" href="#gallery">Browse field studies <span aria-hidden="true">↓</span></a>
+                    <a href="#author">Start authoring <span aria-hidden="true">↗</span></a>
+                  </div>
+                </div>
+                <figure className="hero-plate">
+                  <ReplayPlate theme={theme} />
+                  <figcaption>Event sourcing · Rebuilding a view from recorded events</figcaption>
+                </figure>
+              </section>
 
-          <section id="gallery" aria-labelledby="gallery-title">
-            <div className="section-head">
-              <h2 id="gallery-title">Field studies</h2>
-              <p>Pick a study. Step through it, read the transcript, or download the whole figure.</p>
-            </div>
-            <div className="notebook-layout">
-              <nav className="study-index" aria-label="Field study index">
-                <ul>
-                  {stories.map(entry => (
-                    <li key={entry.id}>
-                      <button data-study-id={entry.id} aria-pressed={entry.id === story.id} onClick={() => setSelected(entry.id)}>
-                        <span className="index-number">{entry.number}</span>
-                        <span><span className="index-title">{entry.title}</span><span className="index-kind">{entry.kind}</span></span>
-                        <span className="index-arrow" aria-hidden="true">↗</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-              <StoryCard key={story.id} story={story} theme={theme} />
-            </div>
-          </section>
+              <section id="gallery" aria-labelledby="gallery-title">
+                <div className="section-head">
+                  <h2 id="gallery-title">Field studies</h2>
+                  <p>Pick a study. Step through it, read the transcript, or download the whole figure.</p>
+                </div>
+                <StudyCollection entries={entries} story={story} select={setSelected} theme={theme} />
+                <p className="story-drill-link" id={cliThemeDrillDownId}>
+                  <a href="./projections/index.html">Explore workflow and code changes in GitHub Projections</a>
+                  {' · '}<a href={`./projections/index.html#${cliThemeDrillDownId}`}>CLI theme drill-down</a>
+                </p>
+              </section>
 
-          <section id="scroll" aria-labelledby="scroll-title">
-            <div className="section-head">
-              <h2 id="scroll-title">One event at a time</h2>
-              <p>Follow an order from its first command to the view it builds.</p>
-            </div>
-            <ScrollStudy theme={theme} />
-          </section>
+              <section id="scroll" aria-labelledby="scroll-title">
+                <div className="section-head">
+                  <h2 id="scroll-title">One event at a time</h2>
+                  <p>Follow an order from its first command to the view it builds.</p>
+                </div>
+                <ScrollStudy theme={theme} />
+              </section>
 
-          <AuthoringGuides openStudy={setSelected} />
+              <AuthoringGuides openStudy={setSelected} />
+            </>
+          )}
         </main>
         <footer className="site-footer shell">
           <a href="#top" className="wordmark">Fieldnotes<span>.</span></a>
           <div>
-            <a href="./about/">About</a>
-            <a href="./contact/">Contact</a>
-            <a href="./privacy/">Privacy</a>
+            <a href={`${home}about/`}>About</a>
+            <a href={`${home}contact/`}>Contact</a>
+            <a href={`${home}privacy/`}>Privacy</a>
             <a href={repository}>Source on GitHub ↗</a>
             <a href="https://microsoft.github.io/FreeHand/">Freehand inspiration ↗</a>
           </div>
@@ -257,4 +304,4 @@ function App() {
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Gallery root is missing');
-createRoot(root).render(<App />);
+createRoot(root).render(<App projections={root.dataset.page === 'projections'} />);

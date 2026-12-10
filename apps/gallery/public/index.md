@@ -5,6 +5,7 @@ Fieldnotes by Tjeerd-menno Douma is an illustrated gallery and a React and SVG t
 ## Explore the gallery
 
 - [Field studies](./#gallery) include event sourcing, cache-aside reads, and asynchronous request delivery.
+- [GitHub Projections](./projections/index.html) covers workflow and CLI changes with offline replay, a code drill-down, and export guidance.
 - [Scroll story](./#scroll) follows an order from its first command to the view it builds.
 - [Authoring guides](./#author) cover process figures, charts, SVG compositions, motion, and export.
 - [Slidev example](./slides/) shows how to embed a figure and reveal it over successive clicks.

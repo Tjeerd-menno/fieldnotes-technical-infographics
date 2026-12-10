@@ -76,7 +76,7 @@ function documentPage(
 `;
 }
 
-export function sitePages(): Plugin {
+export function sitePages({ projectionsOnly = false } = {}): Plugin {
   const site = new URL(process.env.FIELDNOTES_SITE_URL ?? 'https://tjeerd-menno.github.io/fieldnotes-technical-infographics/');
   if (!['http:', 'https:'].includes(site.protocol) || site.username || site.password || site.search || site.hash
     || !/^(?:\/[\w.-]+)*\/$/.test(site.pathname)) {
@@ -119,7 +119,18 @@ export function sitePages(): Plugin {
   return {
     name: 'fieldnotes-site-pages',
     enforce: 'post',
-    transformIndexHtml() {
+    transformIndexHtml(_html, { path }) {
+      const overviewStyle = {
+        tag: 'style', injectTo: 'head' as const,
+        children: `.gallery-overview { --body: ${paper.body}; --ink: ${paper.ink}; --blue: ${paper.blue}; }`
+      };
+      if (path === '/projections/index.html' || path === '/projections/') {
+        return [
+          { tag: 'link', attrs: { rel: 'canonical', href: `${homepage}projections/` }, injectTo: 'head' },
+          { tag: 'link', attrs: { rel: 'describedby', href: '../llms.txt' }, injectTo: 'head' },
+          overviewStyle
+        ];
+      }
       return [
         { tag: 'link', attrs: { rel: 'canonical', href: homepage }, injectTo: 'head' },
         { tag: 'link', attrs: { rel: 'alternate', type: markdownType, href: './index.md' }, injectTo: 'head' },
@@ -127,16 +138,14 @@ export function sitePages(): Plugin {
         ...Object.entries(preview).map(([property, content]) => ({
           tag: 'meta', attrs: { property, content }, injectTo: 'head' as const
         })),
-        {
-          tag: 'style', injectTo: 'head',
-          children: `.gallery-overview { --body: ${paper.body}; --ink: ${paper.ink}; --blue: ${paper.blue}; }`
-        },
+        overviewStyle,
         { tag: 'script', attrs: { type: 'application/ld+json' }, children: JSON.stringify(structuredData), injectTo: 'head' }
       ];
     },
     generateBundle: {
       order: 'post',
       handler() {
+        if (projectionsOnly) return;
         for (const [path, page] of Object.entries(trustPages)) {
           this.emitFile({
             type: 'asset', fileName: `${path}/index.html`,
@@ -159,7 +168,7 @@ export function sitePages(): Plugin {
           source: `# 404 · Page not found\n\n${message}\n\n[Read the Fieldnotes documentation index](${recoveryLink}) to find the gallery and authoring guides.\n`
         });
 
-        const locations = ['', ...Object.keys(trustPages).map(path => `${path}/`)];
+        const locations = ['', ...Object.keys(trustPages).map(path => `${path}/`), 'projections/'];
         const entries = locations.map(path => `  <url><loc>${homepage}${path}</loc></url>`).join('\n');
         this.emitFile({
           type: 'asset', fileName: 'sitemap.xml',

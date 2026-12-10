@@ -161,7 +161,7 @@ test('the homepage exposes Fieldnotes identity and trust pages through HTML and 
     };
   }, await sitemap.text());
   expect(xml.namespace).toBe('http://www.sitemaps.org/schemas/sitemap/0.9');
-  expect(xml.urls).toEqual(['', 'about/', 'contact/', 'privacy/'].map(path => publicSite + path));
+  expect(xml.urls).toEqual(['', 'about/', 'contact/', 'privacy/', 'projections/'].map(path => publicSite + path));
 
   const robots = await page.request.get(site + 'robots.txt');
   if (base === '/') {
@@ -194,6 +194,17 @@ test.describe('agent guidance and trust pages without client JavaScript', () => 
     expect((await content.locator('p').allTextContents()).join(' ').length).toBeGreaterThan(500);
     await expect(content.getByRole('link', { name: 'Read the gallery overview in Markdown' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  });
+
+  test('the Projections page has its own canonical URL and a readable HTML introduction', async ({ page }) => {
+    const response = await page.goto(site + 'projections/');
+    expect(response.status()).toBe(200);
+    await expect(page).toHaveTitle('GitHub Projections · Fieldnotes');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', publicSite + 'projections/');
+    await expect(page.getByRole('heading', { name: 'GitHub Projections', level: 1 })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'GitHub Next Projections project' }))
+      .toHaveAttribute('href', 'https://github.com/githubnext/projections');
+    await expect(page.getByRole('link', { name: 'Read the Fieldnotes Projections guide on GitHub' })).toBeVisible();
   });
 
   test('the guide follows the llms.txt structure and provides working internal links', async ({ page }) => {
