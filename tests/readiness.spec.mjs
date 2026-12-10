@@ -178,6 +178,25 @@ test('the homepage exposes Fieldnotes identity and trust pages through HTML and 
   }
 });
 
+test('the gallery and nested pages link to a shared favicon that Chromium can decode', async ({ page }) => {
+  for (const path of ['', 'projections/', 'about/']) {
+    await page.goto(site + path);
+    const icon = await page.locator('link[rel=icon]').evaluate(link => link.href);
+    expect(icon).toBe(site + 'favicon.ico');
+    const response = await page.request.get(icon);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toMatch(/^image\/(?:vnd\.microsoft\.icon|x-icon)\b/);
+    expect((await response.body()).subarray(0, 4)).toEqual(Buffer.from([0, 0, 1, 0]));
+    const size = await page.evaluate(async url => {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      return image.naturalWidth;
+    }, icon);
+    expect(size).toBeGreaterThanOrEqual(16);
+  }
+});
+
 test.describe('agent guidance and trust pages without client JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
