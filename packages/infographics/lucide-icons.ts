@@ -1,6 +1,6 @@
 // Lucide icons v1.89.0, ISC License, https://lucide.dev
 // Geometry copied from the lucide npm package by scripts/vendor-lucide.mjs. Regenerate rather than edit by hand.
-/*
+/*! @license
 ISC License
 
 Copyright (c) 2026 Lucide Icons and Contributors

@@ -18,7 +18,8 @@ export default defineConfig({
       fileName: (_, name) => `${name}.js`
     },
     rolldownOptions: {
-      external: /^(?:react(?:-dom)?|motion|roughjs|d3-scale)(?:\/|$)/
+      external: /^(?:react(?:-dom)?|motion|roughjs|d3-scale)(?:\/|$)/,
+      output: { comments: { legal: true } }
     }
   }
 });

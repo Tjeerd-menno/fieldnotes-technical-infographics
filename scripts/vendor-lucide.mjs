@@ -14,7 +14,7 @@ for (const n of names) {
 }
 writeFileSync(out, `// Lucide icons v${version}, ISC License, https://lucide.dev
 // Geometry copied from the lucide npm package by scripts/vendor-lucide.mjs. Regenerate rather than edit by hand.
-/*
+/*! @license
 ${lic.trim()}
 */
 

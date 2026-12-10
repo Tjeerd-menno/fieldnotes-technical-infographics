@@ -23,6 +23,9 @@ test('a documentation repository can install, validate, render and diff with the
   const { version } = JSON.parse(await readFile('node_modules/react/package.json', 'utf8'));
   await npm(['install', '--no-audit', '--no-fund', '--ignore-scripts', '--prefer-online',
     './' + filename, `react@${version}`, `react-dom@${version}`], project);
+  const library = await readFile(join(project, 'node_modules', '@fieldnotes-ti', 'infographics', 'lib', 'index.js'), 'utf8');
+  assert.match(library, /Lucide Icons and Contributors/);
+  assert.match(library, /Cole Bemis/);
   const cli = async (...args) => {
     const { stdout } = await npm(['exec', '--offline', '--', 'fieldnotes', ...args, '--json'], project);
     return JSON.parse(stdout);

@@ -29,6 +29,11 @@ export default defineConfig(({ mode }) => {
     root: 'apps/gallery',
     base: azure ? '/' : './',
     plugins: [react(), !azure && viteSingleFile(), sitePages(), inlineNotices(outDir)],
-    build: { outDir, emptyOutDir: true, license: { fileName: noticeName } }
+    build: {
+      outDir,
+      emptyOutDir: true,
+      license: { fileName: noticeName },
+      rolldownOptions: { output: { comments: { legal: true } } }
+    }
   };
 });
