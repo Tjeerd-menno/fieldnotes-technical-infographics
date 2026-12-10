@@ -57,4 +57,4 @@ Try: "Use the technical-infographics skill to turn `docs/architecture.md` into a
 
 [Browse sample prompts](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/#guide-agent-prompts) for diagrams, animated walkthroughs, data figures, and revisions.
 
-Use the Fieldnotes library already in your project or download the library tarball from the [latest Fieldnotes release](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics/releases/latest). To build your own tarball, run `npm ci` and `npm pack` in a Fieldnotes clone. Then run `npm install /path/to/fieldnotes-infographics-0.4.1.tgz` in your React project, using the filename you downloaded or built. [Framework authoring guide](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#author-a-figure)
+Use the Fieldnotes library already in your project or run `npm install @fieldnotes-ti/infographics` in your React 19 project. To build a local tarball, run `npm ci` and `npm pack` in a Fieldnotes clone, then install the tarball in your React project. [Framework authoring guide](https://github.com/Tjeerd-menno/fieldnotes-technical-infographics#author-a-figure)

@@ -55,13 +55,13 @@ export function AuthoringGuides({ openStudy }: { openStudy: (id: string) => void
           <article id="guide-quickstart" aria-labelledby="guide-quickstart-title">
             <h3 id="guide-quickstart-title">Render your first figure</h3>
             <ol>
-              <li>Download the React library tarball and install it in a React 19 project. Use the downloaded filename in the command. <a href="https://github.com/Tjeerd-menno/fieldnotes-technical-infographics/releases/latest">Get the latest release</a>.</li>
+              <li>Install the Fieldnotes library in a React 19 project.</li>
               <li>Save the example below as a TSX component and render it on a page. Adjust the labels and captions to match your source.</li>
             </ol>
-            <Code label="Install the Fieldnotes tarball">{'npm install ./fieldnotes-infographics-0.4.1.tgz'}</Code>
-            <Code label="Complete process figure example">{`import { SpecFigure } from '@fieldnotes/infographics';
-import { parseFigure } from '@fieldnotes/infographics/core';
-import '@fieldnotes/infographics/fonts.css';
+            <Code label="Install the Fieldnotes library">{'npm install @fieldnotes-ti/infographics'}</Code>
+            <Code label="Complete process figure example">{`import { SpecFigure } from '@fieldnotes-ti/infographics';
+import { parseFigure } from '@fieldnotes-ti/infographics/core';
+import '@fieldnotes-ti/infographics/fonts.css';
 
 const spec = parseFigure({
   kind: 'process',
@@ -90,7 +90,7 @@ export default function Sample() {
   "icon": "lucide:eye", "tone": "blue" }`}</Code>
             <p>For a custom pack, register a trusted React SVG component under a pack name and an icon name. Forward the dimensions and use <code>currentColor</code> for strokes or fills that should follow the theme.</p>
             <Code label="Register and render a custom icon">{`import { DiagramIcon, Label, Notebook, type IconPacks }
-  from '@fieldnotes/infographics';
+  from '@fieldnotes-ti/infographics';
 
 function Probe({ width, height }: { width: number; height: number }) {
   return <svg viewBox="0 0 24 24" width={width} height={height}
@@ -137,7 +137,7 @@ npm exec -- fieldnotes render release.json --theme brand.json`}</Code>
               <li>Wrap each new part of the drawing in <code>Reveal</code>. Stage numbers start at zero. Use <code>Arrow</code> inside a reveal to draw a new route as it appears.</li>
               <li>Connect <code>usePlayback</code> to your figure. Keep manual steps and the complete view available with reduced motion.</li>
             </ol>
-            <Code label="Play, pause, and step through a story">{`import { StoryFigure, usePlayback, type Story } from '@fieldnotes/infographics';
+            <Code label="Play, pause, and step through a story">{`import { StoryFigure, usePlayback, type Story } from '@fieldnotes-ti/infographics';
 
 export function Player({ story }: { story: Story }) {
   const player = usePlayback(story.steps.length);
@@ -167,7 +167,7 @@ export function Player({ story }: { story: Story }) {
               <dt>HTML</dt><dd>Use for a standalone reading copy with embedded artwork and fonts.</dd>
             </dl>
             <p>In your own app, render a complete <code>StoryFigure</code> or <code>SpecFigure</code> with <code>staticMode</code>. Pass its root SVG element to the export helper from a browser event handler.</p>
-            <Code label="Download a complete SVG">{`import { exportGraphic } from '@fieldnotes/infographics/export';
+            <Code label="Download a complete SVG">{`import { exportGraphic } from '@fieldnotes-ti/infographics/export';
 
 export function downloadFigure(svg: SVGSVGElement) {
   return exportGraphic(svg, 'log-a-reading', 'Log a reading', 'svg');

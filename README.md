@@ -80,9 +80,9 @@ Start with one point the reader should understand, and a source that backs it up
 Use `parseFigure` on JSON received from an external source. It normalizes text, validates the figure kind and IDs, and requires finite, non-negative values for bars. `SpecFigure` draws a complete figure by default and includes the step descriptions or values in its SVG text alternative.
 
 ```tsx
-import { parseFigure } from '@fieldnotes/infographics/core';
-import { SpecFigure, themes } from '@fieldnotes/infographics';
-import '@fieldnotes/infographics/fonts.css';
+import { parseFigure } from '@fieldnotes-ti/infographics/core';
+import { SpecFigure, themes } from '@fieldnotes-ti/infographics';
+import '@fieldnotes-ti/infographics/fonts.css';
 
 const spec = parseFigure({
   kind: 'bars',
@@ -104,10 +104,10 @@ A `process` definition uses the same `id`, `title`, and `description`. Supply `s
 
 The `fieldnotes` CLI validates process JSON and renders a Markdown page, an editable SVG with embedded fonts, and a one-slide Slidev deck. It writes all three files locally in Node. You only need Slidev to present or build the deck.
 
-Run `npm ci` and `npm pack` in this checkout to build the CLI tarball. From the documentation repository, install that tarball and run the local binary against your source file. Rendering needs matching React 19 and React DOM versions, so the install command adds both for a fresh project.
+From the documentation repository, install the package and run the local binary against your source file. Rendering needs matching React 19 and React DOM versions, so the install command adds both for a fresh project.
 
 ```sh
-npm install --save-dev /path/to/fieldnotes-infographics-0.4.1.tgz react@19.3.1 react-dom@19.3.1
+npm install --save-dev @fieldnotes-ti/infographics react@19.3.1 react-dom@19.3.1
 npm exec -- fieldnotes validate processes/release.json --json
 npm exec -- fieldnotes render processes/release.json --out docs/figures/release --json
 ```
@@ -161,8 +161,8 @@ After editing a caption, rerun `npm run example:probe` and review `git diff -- e
 Draw architecture, comparisons, timelines and other one-off layouts by hand in SVG, with seeded sketch components so the pencil lines come out the same on every render. Keep the semantic information in a `Story` and the visual composition in a React component.
 
 ```tsx
-import { Arrow, Heading, Label, Reveal, StoryFigure, type Story } from '@fieldnotes/infographics';
-import '@fieldnotes/infographics/fonts.css';
+import { Arrow, Heading, Label, Reveal, StoryFigure, type Story } from '@fieldnotes-ti/infographics';
+import '@fieldnotes-ti/infographics/fonts.css';
 
 function Delivery() {
   return <>
@@ -243,8 +243,8 @@ npm exec -- fieldnotes render processes/release.json --theme brand.json --out do
 In React, pass the JSON to `parseTheme` and give the result to any figure. `checkThemeContrast` returns the same pairs the CLI checks.
 
 ```tsx
-import { checkThemeContrast, parseTheme, type FigureSpec } from '@fieldnotes/infographics/core';
-import { SpecFigure } from '@fieldnotes/infographics';
+import { checkThemeContrast, parseTheme, type FigureSpec } from '@fieldnotes-ti/infographics/core';
+import { SpecFigure } from '@fieldnotes-ti/infographics';
 import brand from './brand.json';
 
 const theme = parseTheme(brand);
@@ -265,7 +265,7 @@ Set a process step's optional `icon` to `pack:name`, or place a `DiagramIcon` ne
 Give a process step a `tone` of `ink`, `muted`, `red`, `blue`, or `green` to color its icon from the theme. The [ship-a-change example](examples/ship-a-change.json) uses Lucide icons with green checks, blue review and merge, and a red deploy. For another Lucide icon, copy its node from the `lucide` package into your own `iconPacks` entry.
 
 ```tsx
-import { DiagramIcon, Label, Notebook, type IconPacks } from '@fieldnotes/infographics';
+import { DiagramIcon, Label, Notebook, type IconPacks } from '@fieldnotes-ti/infographics';
 
 function Probe({ width, height }: { width: number; height: number }) {
   return <svg viewBox="0 0 24 24" width={width} height={height} fill="none"
@@ -290,14 +290,14 @@ Keep the meaning in the figure description and adjacent labels. `DiagramIcon` is
 
 ## Install the library independently
 
-Run `npm pack` in this repository. Install the resulting `.tgz` in a separately managed React 19 application. The packed module includes ESM and TypeScript declarations. The package isn't published to npm.
+Install the package in a React 19 application with `npm install @fieldnotes-ti/infographics`. To install from a checkout, run `npm ci` and `npm pack` here, then install the resulting tarball in the React application. The package includes ESM and TypeScript declarations.
 
 | Entry point | Use |
 | --- | --- |
-| `@fieldnotes/infographics` | React components, themes, and playback |
-| `@fieldnotes/infographics/core` | JSON validation and data contracts, including Node use |
-| `@fieldnotes/infographics/export` | Browser-only SVG serialization and export downloads |
-| `@fieldnotes/infographics/fonts.css` | Bundled Latin Caveat and Newsreader font faces |
+| `@fieldnotes-ti/infographics` | React components, themes, and playback |
+| `@fieldnotes-ti/infographics/core` | JSON validation and data contracts, including Node use |
+| `@fieldnotes-ti/infographics/export` | Browser-only SVG serialization and export downloads |
+| `@fieldnotes-ti/infographics/fonts.css` | Bundled Latin Caveat and Newsreader font faces |
 
 For an export, render a separate complete `StoryFigure` or `SpecFigure` with `staticMode` and pass its trusted SVG element to `createGraphicBlob(svg, title, format)` or `exportGraphic(svg, id, title, format)`. The exporter expects SVG that Fieldnotes rendered in your own React tree. Run untrusted content through `parseFigure` first, as data.
 
@@ -344,6 +344,14 @@ pwsh -NoProfile -File ./scripts/verify-release-windows.ps1 -ReleaseTag v0.4.1
 The script downloads the three release assets, prints their SHA-256 hashes, and exposes the packaged skill in a fresh project. Codex uses MXC with `workspace-write` to author, type-check, build, and export a new deck. It also runs the Chromium smoke check against the built site, which checks three slides, click reveals, rewind, reduced motion, and the PDF. The script rechecks the generated deck independently and keeps the Codex transcript and deck in the printed temporary directory.
 
 Wait for `PASS` before publishing those assets. Run the check again if any asset changes. Run it on a Windows 11 host with MXC available under the device's policy. [Windows MXC guide](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/#guide-windows-mxc) · [Codex Windows compatibility](https://learn.chatgpt.com/docs/windows/windows-sandbox#mxc-compatibility)
+
+### Publish the npm package
+
+For the first npm release, an account with publish access to the `@fieldnotes-ti` scope must create the package. From the reviewed release commit on `main`, run `npm ci`, `npm run test:unit`, and `npm pack`. Set `FIELDNOTES_PACKAGE_TARBALL` to the tarball path and run `npm run test:cli`. Sign in with `npm login`, then publish that tarball with `npm publish ./fieldnotes-ti-infographics-0.4.2.tgz`, using the actual filename. The manifest sets the package's public access and registry.
+
+After the first release, open the package's settings on npm and add a GitHub Actions trusted publisher. Enter `Tjeerd-menno` as the owner, `fieldnotes-technical-infographics` as the repository, and `publish-npm.yml` as the workflow filename. Leave the environment blank and enable **Allow npm publish**. Set up the publisher when the next version is ready and run it within two days to validate the connection. [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+
+For each later release, update the version in `package.json` and `package-lock.json`. Once the version is on `main`, open **Actions → Publish npm package → Run workflow**, select `main`, and enter the exact stable version. The workflow runs unit tests and installs the tarball for the CLI tests before publishing it with OIDC. Check the registry with `npm view @fieldnotes-ti/infographics version`.
 
 ## Visual and dependency references
 

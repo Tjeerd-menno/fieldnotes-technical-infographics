@@ -6,7 +6,7 @@
 
 Use Fieldnotes when you need to explain a technical process, compare system behavior, draw an architecture, or turn a small labeled dataset into an editable figure. It also fits a staged walkthrough that needs a complete static fallback, including a figure embedded in a Slidev presentation.
 
-Install the Fieldnotes plugin using the installation guide, then ask your coding agent to use the `technical-infographics` skill. Supply the source material, the audience and takeaway, and the output you need, such as a staged React figure with an SVG export. For structured process or bar data, call `parseFigure` from `@fieldnotes/infographics/core` and render it with `SpecFigure`. For a tailored composition, define a `Story` and render it with `StoryFigure`. Rendering and export run in the consuming project.
+Install the Fieldnotes plugin using the installation guide, then ask your coding agent to use the `technical-infographics` skill. Supply the source material, the audience and takeaway, and the output you need, such as a staged React figure with an SVG export. For structured process or bar data, call `parseFigure` from `@fieldnotes-ti/infographics/core` and render it with `SpecFigure`. For a tailored composition, define a `Story` and render it with `StoryFigure`. Rendering and export run in the consuming project.
 
 ## Documentation
 

@@ -1,6 +1,6 @@
 {
-  "name": "@fieldnotes/infographics",
-  "version": "0.4.1",
+  "name": "@fieldnotes-ti/infographics",
+  "version": "0.4.2",
   "type": "module",
   "bin": {
     "fieldnotes": "bin/fieldnotes.mjs"
@@ -77,6 +77,9 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
-  "private": true,
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "license": "UNLICENSED"
 }
