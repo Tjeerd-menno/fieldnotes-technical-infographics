@@ -1,6 +1,6 @@
 {
   "name": "@fieldnotes-ti/infographics",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "type": "module",
   "bin": {
     "fieldnotes": "bin/fieldnotes.mjs"
@@ -81,5 +81,5 @@
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
-  "license": "UNLICENSED"
+  "license": "MIT"
 }
