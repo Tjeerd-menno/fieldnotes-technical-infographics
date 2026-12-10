@@ -1,0 +1,494 @@
+{
+  "after": {
+    "digest": "850ddaeafb2a0fbe37c0ca26e105bd07c05f0386b618c7572c0d8127f301334a",
+    "extraction": {
+      "entities": [
+        {
+          "confidence": "authoritative",
+          "data": {
+            "environment": "github-pages",
+            "if": "github.event_name == 'push' && github.ref == 'refs/heads/main'",
+            "runsOn": [
+              "ubuntu-latest"
+            ],
+            "steps": {
+              "actions": [
+                {
+                  "action": "actions/deploy-pages",
+                  "count": 1,
+                  "ref": "v5.0.1"
+                }
+              ],
+              "run": 0,
+              "total": 1
+            }
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/verify.yml"
+            }
+          ],
+          "id": "job:deploy",
+          "kind": "job",
+          "label": "deploy"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {
+            "environment": "azure-static-web-apps",
+            "if": "github.event_name == 'push' && github.ref == 'refs/heads/main'",
+            "runsOn": [
+              "ubuntu-latest"
+            ],
+            "steps": {
+              "actions": [
+                {
+                  "action": "actions/checkout",
+                  "count": 1,
+                  "ref": "v7.0.1"
+                },
+                {
+                  "action": "actions/setup-node",
+                  "count": 1,
+                  "ref": "v7.2.0"
+                },
+                {
+                  "action": "Azure/static-web-apps-deploy",
+                  "count": 1,
+                  "ref": "4d27395796ac319302594769cfe812bd207490b1"
+                }
+              ],
+              "run": 6,
+              "total": 9
+            },
+            "timeoutMinutes": 20
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/verify.yml"
+            }
+          ],
+          "id": "job:deploy-azure",
+          "kind": "job",
+          "label": "deploy-azure"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {
+            "runsOn": [
+              "ubuntu-latest"
+            ],
+            "steps": {
+              "actions": [
+                {
+                  "action": "actions/checkout",
+                  "count": 1,
+                  "ref": "v7.0.1"
+                },
+                {
+                  "action": "actions/setup-node",
+                  "count": 1,
+                  "ref": "v7.2.0"
+                },
+                {
+                  "action": "actions/upload-artifact",
+                  "count": 2,
+                  "ref": "v7.0.2"
+                },
+                {
+                  "action": "actions/upload-pages-artifact",
+                  "count": 1,
+                  "ref": "v5.0.0"
+                }
+              ],
+              "run": 6,
+              "total": 11
+            }
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/verify.yml"
+            }
+          ],
+          "id": "job:verify",
+          "kind": "job",
+          "label": "verify"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {
+            "events": [
+              {
+                "event": "pull_request"
+              },
+              {
+                "event": "push"
+              }
+            ],
+            "workflow": "Verify Fieldnotes"
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/verify.yml"
+            }
+          ],
+          "id": "trigger:on",
+          "kind": "trigger",
+          "label": "pull_request, push"
+        }
+      ],
+      "metadata": {
+        "limitations": [
+          "Declaration graph only: a matrix expands and its values fill names and runners, but other expressions, reusable workflows' own jobs, conditions and runtime scheduling are not evaluated."
+        ],
+        "source": "GitHub Actions workflow declaration",
+        "workflow": ".github/workflows/verify.yml"
+      },
+      "presence": "present",
+      "protocolVersion": 0,
+      "relationships": [
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/verify.yml"
+            }
+          ],
+          "from": "job:verify",
+          "id": "precedes:job%3Averify:job%3Adeploy",
+          "kind": "precedes",
+          "to": "job:deploy"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/verify.yml"
+            }
+          ],
+          "from": "job:verify",
+          "id": "precedes:job%3Averify:job%3Adeploy-azure",
+          "kind": "precedes",
+          "to": "job:deploy-azure"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/verify.yml"
+            }
+          ],
+          "from": "trigger:on",
+          "id": "triggers:trigger%3Aon:job%3Averify",
+          "kind": "triggers",
+          "to": "job:verify"
+        }
+      ],
+      "schema": "dag/v0"
+    },
+    "format": "projections.extraction",
+    "projection": {
+      "id": "fieldnotes-deploy",
+      "renderer": "github-actions",
+      "title": "Verify Fieldnotes"
+    },
+    "provenance": {
+      "definition": {
+        "extractor": "github-actions-jobs",
+        "id": "fieldnotes-deploy",
+        "inputs": {
+          "workflowPath": ".github/workflows/verify.yml"
+        },
+        "renderer": "github-actions",
+        "title": "Verify Fieldnotes"
+      },
+      "definitionDigest": "sha256:82e117975672dc58f7f24c166db51940f2019f7dccc5b9e69bac4bd60f4ab4b1",
+      "execution": {
+        "at": "2026-12-10T13:02:24Z",
+        "determinism": "pure",
+        "environment": "sha256:ea410dc53257e00ce92466927365455518c3cbd33d753aadba425a49f752d994",
+        "fidelity": "exact",
+        "scope": [
+          ".github/workflows/verify.yml"
+        ],
+        "source": "local-git-objects",
+        "tree": "2c96a7cc4e3f50a39a3a48f2c48fb9e44088c378"
+      },
+      "extractor": {
+        "id": "github-actions-jobs",
+        "version": "1"
+      },
+      "limitations": [
+        "Local execution is not a sandbox; network and reproducibility declarations are descriptive, not enforcement.",
+        "External toolchains are not installed or pinned automatically.",
+        "Read from immutable Git objects without checkout filters; nothing was materialized."
+      ],
+      "reproducibility": "local",
+      "revision": {
+        "commit": "6c81f7397a9dce260c4eea29a466e4565a492713",
+        "dirty": false,
+        "kind": "commit",
+        "ref": "6c81f7397a9dce260c4eea29a466e4565a492713"
+      },
+      "toolchain": {
+        "projections": "0.4.0"
+      }
+    },
+    "version": 0
+  },
+  "before": {
+    "digest": "74ba19fe3d9e126a5aef893a157068855540bd3f5e1f307c93a440cc0994413c",
+    "extraction": {
+      "entities": [
+        {
+          "confidence": "authoritative",
+          "data": {
+            "environment": "github-pages",
+            "if": "github.event_name == 'push' && github.ref == 'refs/heads/main'",
+            "runsOn": [
+              "ubuntu-latest"
+            ],
+            "steps": {
+              "actions": [
+                {
+                  "action": "actions/deploy-pages",
+                  "count": 1,
+                  "ref": "v5.0.1"
+                }
+              ],
+              "run": 0,
+              "total": 1
+            }
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/verify.yml"
+            }
+          ],
+          "id": "job:deploy",
+          "kind": "job",
+          "label": "deploy"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {
+            "runsOn": [
+              "ubuntu-latest"
+            ],
+            "steps": {
+              "actions": [
+                {
+                  "action": "actions/checkout",
+                  "count": 1,
+                  "ref": "v7.0.1"
+                },
+                {
+                  "action": "actions/setup-node",
+                  "count": 1,
+                  "ref": "v7.2.0"
+                },
+                {
+                  "action": "actions/upload-artifact",
+                  "count": 2,
+                  "ref": "v7.0.2"
+                },
+                {
+                  "action": "actions/upload-pages-artifact",
+                  "count": 1,
+                  "ref": "v5.0.0"
+                }
+              ],
+              "run": 6,
+              "total": 11
+            }
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/verify.yml"
+            }
+          ],
+          "id": "job:verify",
+          "kind": "job",
+          "label": "verify"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {
+            "events": [
+              {
+                "event": "pull_request"
+              },
+              {
+                "event": "push"
+              }
+            ],
+            "workflow": "Verify Fieldnotes"
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/verify.yml"
+            }
+          ],
+          "id": "trigger:on",
+          "kind": "trigger",
+          "label": "pull_request, push"
+        }
+      ],
+      "metadata": {
+        "limitations": [
+          "Declaration graph only: a matrix expands and its values fill names and runners, but other expressions, reusable workflows' own jobs, conditions and runtime scheduling are not evaluated."
+        ],
+        "source": "GitHub Actions workflow declaration",
+        "workflow": ".github/workflows/verify.yml"
+      },
+      "presence": "present",
+      "protocolVersion": 0,
+      "relationships": [
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/verify.yml"
+            }
+          ],
+          "from": "job:verify",
+          "id": "precedes:job%3Averify:job%3Adeploy",
+          "kind": "precedes",
+          "to": "job:deploy"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/verify.yml"
+            }
+          ],
+          "from": "trigger:on",
+          "id": "triggers:trigger%3Aon:job%3Averify",
+          "kind": "triggers",
+          "to": "job:verify"
+        }
+      ],
+      "schema": "dag/v0"
+    },
+    "format": "projections.extraction",
+    "projection": {
+      "id": "fieldnotes-deploy",
+      "renderer": "github-actions",
+      "title": "Verify Fieldnotes"
+    },
+    "provenance": {
+      "definition": {
+        "extractor": "github-actions-jobs",
+        "id": "fieldnotes-deploy",
+        "inputs": {
+          "workflowPath": ".github/workflows/verify.yml"
+        },
+        "renderer": "github-actions",
+        "title": "Verify Fieldnotes"
+      },
+      "definitionDigest": "sha256:82e117975672dc58f7f24c166db51940f2019f7dccc5b9e69bac4bd60f4ab4b1",
+      "execution": {
+        "at": "2026-12-10T13:02:23Z",
+        "determinism": "pure",
+        "environment": "sha256:ea410dc53257e00ce92466927365455518c3cbd33d753aadba425a49f752d994",
+        "fidelity": "exact",
+        "scope": [
+          ".github/workflows/verify.yml"
+        ],
+        "source": "local-git-objects",
+        "tree": "0027cfedbc270c585b9c9ec258042ce821fc5189"
+      },
+      "extractor": {
+        "id": "github-actions-jobs",
+        "version": "1"
+      },
+      "limitations": [
+        "Local execution is not a sandbox; network and reproducibility declarations are descriptive, not enforcement.",
+        "External toolchains are not installed or pinned automatically.",
+        "Read from immutable Git objects without checkout filters; nothing was materialized."
+      ],
+      "reproducibility": "local",
+      "revision": {
+        "commit": "23fcb97ae7cc029e2aff47d39a22b5ead2d25fb0",
+        "dirty": false,
+        "kind": "commit",
+        "ref": "23fcb97ae7cc029e2aff47d39a22b5ead2d25fb0"
+      },
+      "toolchain": {
+        "projections": "0.4.0"
+      }
+    },
+    "version": 0
+  },
+  "comparator": {
+    "digest": "sha256:82c6e4373c1751054c65ac37476c8388643c62d19055a796b68cb3b4fa63c5e5",
+    "id": "default"
+  },
+  "comparison": {
+    "changes": [
+      {
+        "after": [
+          "job:deploy-azure"
+        ],
+        "before": [],
+        "collection": "entities",
+        "correspondence": "none",
+        "id": "job:deploy-azure",
+        "status": "added"
+      },
+      {
+        "after": [
+          "precedes:job%3Averify:job%3Adeploy-azure"
+        ],
+        "before": [],
+        "collection": "relationships",
+        "context": {
+          "after": [
+            "job:deploy-azure",
+            "job:verify"
+          ],
+          "before": []
+        },
+        "correspondence": "none",
+        "id": "precedes:job%3Averify:job%3Adeploy-azure",
+        "status": "added"
+      }
+    ],
+    "order": {
+      "reverse": "mirror"
+    },
+    "protocolVersion": 0,
+    "steps": [
+      {
+        "changes": [
+          "job:deploy-azure",
+          "precedes:job%3Averify:job%3Adeploy-azure"
+        ],
+        "kind": "add"
+      }
+    ]
+  },
+  "format": "projections.comparison",
+  "notices": [
+    "Both revisions were extracted with the working tree's definition of fieldnotes-deploy."
+  ],
+  "version": 0
+}

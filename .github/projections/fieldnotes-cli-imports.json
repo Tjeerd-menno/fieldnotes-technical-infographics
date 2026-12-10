@@ -1,0 +1,24 @@
+{
+  "id": "fieldnotes-cli-imports",
+  "title": "Fieldnotes CLI module imports",
+  "extractor": {
+    "access": "files",
+    "command": ["node", "--disallow-code-generation-from-strings", ".github/projections/fieldnotes-cli-imports/extract.mjs"],
+    "sources": [".github/projections/fieldnotes-cli-imports"]
+  },
+  "execution": {
+    "scope": ["bin"],
+    "network": false,
+    "determinism": "pure"
+  },
+  "renderer": {
+    "bundle": ".github/projections/fieldnotes-deploy/renderer/dist",
+    "sources": [
+      ".github/projections/fieldnotes-deploy/renderer/src",
+      ".github/projections/fieldnotes-deploy/renderer/package.json",
+      ".github/projections/fieldnotes-deploy/renderer/vite.config.ts",
+      "packages/infographics"
+    ]
+  },
+  "presentation": { "changesOnly": false }
+}

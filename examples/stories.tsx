@@ -7,6 +7,8 @@ import { requestDelivery } from './request-delivery';
 import { observationAlert } from './observation-alert';
 import { cacheAside } from './cache-aside';
 import { snapshotRecovery } from './snapshot-recovery';
+import { fieldnotesDeploy } from './fieldnotes-deploy';
+import { cliCustomThemes, cliIntroduction } from './cli-import-studies';
 
 export type GalleryStory = Story & {
   number: string;
@@ -240,5 +242,8 @@ export const stories: readonly GalleryStory[] = [
   requestDelivery,
   observationAlert,
   cacheAside,
-  snapshotRecovery
+  snapshotRecovery,
+  fieldnotesDeploy,
+  cliIntroduction,
+  cliCustomThemes
 ];

@@ -12,7 +12,7 @@ const nextDownload = async (page: Page, format: string): Promise<Download> => {
   return next;
 };
 
-test('offline gallery, nine studies, keyboard navigation and a persisted theme', async ({ page }) => {
+test('offline gallery, twelve studies, keyboard navigation and a persisted theme', async ({ page }) => {
   const errors: string[] = [];
   const network: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -23,7 +23,7 @@ test('offline gallery, nine studies, keyboard navigation and a persisted theme',
   await page.goto(galleryUrl);
   await expect(page.getByRole('heading', { name: /Fieldnotes for how systems work/ })).toBeVisible();
   const index = page.getByRole('navigation', { name: 'Field study index' });
-  await expect(index.getByRole('button')).toHaveCount(9);
+  await expect(index.getByRole('button')).toHaveCount(12);
   for (const button of await index.getByRole('button').all()) {
     await button.focus();
     await button.press('Enter');
@@ -55,6 +55,53 @@ test('offline gallery, nine studies, keyboard navigation and a persisted theme',
   })).toBe(true);
   expect(errors).toEqual([]);
   expect(network).toEqual([]);
+});
+
+test('deployment comparison keeps the existing branch and exports the added branch from the before step', async ({ page }) => {
+  await page.goto(galleryUrl);
+  await page.locator('[data-study-id="fieldnotes-deploy"]').click();
+  const card = study(page);
+  const figure = card.getByRole('region', { name: /deployment workflow illustration/ });
+  const azure = figure.getByText('Azure Static Web Apps', { exact: true });
+  await card.getByRole('button', { name: 'Play story' }).click();
+  await expect(azure.locator('xpath=../..')).toHaveAttribute('aria-hidden', 'true');
+  await expect(figure.getByText('GitHub Pages', { exact: true })).toBeVisible();
+  await expect(azure.locator('xpath=../..')).not.toHaveAttribute('aria-hidden', 'true');
+  await card.getByRole('button', { name: 'Step 1', exact: true }).click();
+  const download = await nextDownload(page, 'SVG');
+  const svg = await readFile((await download.path())!, 'utf8');
+  expect(download.suggestedFilename()).toBe('fieldnotes-deploy.svg');
+  expect(svg).toContain('Azure Static Web Apps');
+  expect(svg).toContain('GitHub Pages');
+  expect(svg).toContain('23fcb97 to 6c81f73');
+});
+
+test('CLI import studies replay offline and export the complete graph from the before step', async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(galleryUrl);
+  const examples = [
+    { id: 'cli-introduction', module: 'fieldnotes.mjs', import: 'fieldnotes.mjs imports process-diff.mjs', baseline: 0, imports: 5 },
+    { id: 'cli-custom-themes', module: 'theme-input.mjs', import: 'fieldnotes.mjs imports theme-input.mjs', baseline: 5, imports: 6 }
+  ];
+  for (const example of examples) {
+    await page.locator(`[data-study-id="${example.id}"]`).click();
+    const card = study(page);
+    const figure = card.getByRole('region', { name: / illustration$/ });
+    await card.getByRole('button', { name: 'Play story' }).click();
+    await expect(figure.locator('[data-cli-module]').locator('xpath=..').and(figure.locator('g:not([aria-hidden])')))
+      .toHaveCount(example.baseline);
+    await expect(card.getByRole('button', { name: 'Step 2', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(figure.locator('[data-cli-import]')).toHaveCount(example.imports);
+
+    await card.getByRole('button', { name: 'Step 1', exact: true }).click();
+    const download = await nextDownload(page, 'SVG');
+    const svg = await readFile((await download.path())!, 'utf8');
+    expect(download.suggestedFilename()).toBe(`${example.id}.svg`);
+    expect(svg).toContain(example.module);
+    expect(svg).toContain(example.import);
+    expect(svg).toContain('data:font/woff2');
+    expect(svg.match(/data-cli-import=/g)).toHaveLength(example.imports);
+  }
 });
 
 test('manual steps and timed playback reveal only the current sequence', async ({ page }) => {

@@ -1,0 +1,513 @@
+{
+  "after": {
+    "digest": "690edcac6fc389e627150cbc08f277a9fad513f2a4d415d9e79c7fea0972772f",
+    "extraction": {
+      "entities": [
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "source",
+              "source": "bin/fieldnotes.mjs"
+            }
+          ],
+          "id": "bin/fieldnotes.mjs",
+          "kind": "module",
+          "label": "fieldnotes.mjs"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "source",
+              "source": "bin/markdown.mjs"
+            }
+          ],
+          "id": "bin/markdown.mjs",
+          "kind": "module",
+          "label": "markdown.mjs"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "source",
+              "source": "bin/process-diff.mjs"
+            }
+          ],
+          "id": "bin/process-diff.mjs",
+          "kind": "module",
+          "label": "process-diff.mjs"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "source",
+              "source": "bin/process-input.mjs"
+            }
+          ],
+          "id": "bin/process-input.mjs",
+          "kind": "module",
+          "label": "process-input.mjs"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "source",
+              "source": "bin/render-process.mjs"
+            }
+          ],
+          "id": "bin/render-process.mjs",
+          "kind": "module",
+          "label": "render-process.mjs"
+        }
+      ],
+      "presence": "present",
+      "protocolVersion": 0,
+      "relationships": [
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "import",
+              "location": {
+                "line": 5
+              },
+              "source": "bin/fieldnotes.mjs"
+            }
+          ],
+          "from": "bin/fieldnotes.mjs",
+          "id": "bin/fieldnotes.mjs imports bin/process-diff.mjs",
+          "kind": "imports",
+          "to": "bin/process-diff.mjs"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "import",
+              "location": {
+                "line": 4
+              },
+              "source": "bin/fieldnotes.mjs"
+            }
+          ],
+          "from": "bin/fieldnotes.mjs",
+          "id": "bin/fieldnotes.mjs imports bin/process-input.mjs",
+          "kind": "imports",
+          "to": "bin/process-input.mjs"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "import",
+              "location": {
+                "line": 43
+              },
+              "source": "bin/fieldnotes.mjs"
+            }
+          ],
+          "from": "bin/fieldnotes.mjs",
+          "id": "bin/fieldnotes.mjs imports bin/render-process.mjs",
+          "kind": "imports",
+          "to": "bin/render-process.mjs"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "import",
+              "location": {
+                "line": 1
+              },
+              "source": "bin/process-diff.mjs"
+            }
+          ],
+          "from": "bin/process-diff.mjs",
+          "id": "bin/process-diff.mjs imports bin/markdown.mjs",
+          "kind": "imports",
+          "to": "bin/markdown.mjs"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "import",
+              "location": {
+                "line": 8
+              },
+              "source": "bin/render-process.mjs"
+            }
+          ],
+          "from": "bin/render-process.mjs",
+          "id": "bin/render-process.mjs imports bin/markdown.mjs",
+          "kind": "imports",
+          "to": "bin/markdown.mjs"
+        }
+      ],
+      "schema": "graph/v0"
+    },
+    "format": "projections.extraction",
+    "projection": {
+      "id": "fieldnotes-cli-imports",
+      "renderer": {
+        "bundle": ".github/projections/fieldnotes-deploy/renderer/dist",
+        "sources": [
+          ".github/projections/fieldnotes-deploy/renderer/src",
+          ".github/projections/fieldnotes-deploy/renderer/package.json",
+          ".github/projections/fieldnotes-deploy/renderer/vite.config.ts",
+          "packages/infographics"
+        ]
+      },
+      "title": "Fieldnotes CLI module imports"
+    },
+    "provenance": {
+      "definition": {
+        "execution": {
+          "determinism": "pure",
+          "network": false,
+          "scope": [
+            "bin"
+          ]
+        },
+        "extractor": {
+          "access": "files",
+          "command": [
+            "node",
+            "--disallow-code-generation-from-strings",
+            ".github/projections/fieldnotes-cli-imports/extract.mjs"
+          ],
+          "sources": [
+            ".github/projections/fieldnotes-cli-imports"
+          ]
+        },
+        "id": "fieldnotes-cli-imports",
+        "presentation": {
+          "changesOnly": false
+        },
+        "renderer": {
+          "bundle": ".github/projections/fieldnotes-deploy/renderer/dist",
+          "sources": [
+            ".github/projections/fieldnotes-deploy/renderer/src",
+            ".github/projections/fieldnotes-deploy/renderer/package.json",
+            ".github/projections/fieldnotes-deploy/renderer/vite.config.ts",
+            "packages/infographics"
+          ]
+        },
+        "title": "Fieldnotes CLI module imports"
+      },
+      "definitionDigest": "sha256:395d637ab76a524b919cf918075501309ba76bc66a9b620456acceb3d2339977",
+      "execution": {
+        "at": "2026-12-10T14:29:25Z",
+        "determinism": "pure",
+        "environment": "sha256:ea410dc53257e00ce92466927365455518c3cbd33d753aadba425a49f752d994",
+        "fidelity": "exact",
+        "scope": [
+          "bin"
+        ],
+        "source": "local-materialized",
+        "tree": "eb1e116c318e9f4e090de22305489899489cb001"
+      },
+      "extractor": {
+        "id": "executable",
+        "version": "unversioned"
+      },
+      "limitations": [
+        "Local execution is not a sandbox; network and reproducibility declarations are descriptive, not enforcement.",
+        "External toolchains are not installed or pinned automatically.",
+        "Historical input is materialized from immutable raw Git blobs without checkout filters.",
+        "Its extractor only reads the revision's files (access: files), so no prepare step ran and no dependencies were installed or borrowed."
+      ],
+      "reproducibility": "local",
+      "revision": {
+        "commit": "c900be1b68308595e9098e5eb2d92882e39e1600",
+        "dirty": false,
+        "kind": "commit",
+        "ref": "c900be1b68308595e9098e5eb2d92882e39e1600"
+      },
+      "toolchain": {
+        "projections": "0.4.0"
+      }
+    },
+    "version": 0
+  },
+  "before": {
+    "digest": "051573fbd1b0fa1b130bfc6f8fcf44e1cfd544151409ef396a67906aab8375fc",
+    "extraction": {
+      "entities": [],
+      "missingInputs": [
+        "bin/fieldnotes.mjs"
+      ],
+      "presence": "absent",
+      "protocolVersion": 0,
+      "relationships": [],
+      "schema": "graph/v0"
+    },
+    "format": "projections.extraction",
+    "projection": {
+      "id": "fieldnotes-cli-imports",
+      "renderer": {
+        "bundle": ".github/projections/fieldnotes-deploy/renderer/dist",
+        "sources": [
+          ".github/projections/fieldnotes-deploy/renderer/src",
+          ".github/projections/fieldnotes-deploy/renderer/package.json",
+          ".github/projections/fieldnotes-deploy/renderer/vite.config.ts",
+          "packages/infographics"
+        ]
+      },
+      "title": "Fieldnotes CLI module imports"
+    },
+    "provenance": {
+      "definition": {
+        "execution": {
+          "determinism": "pure",
+          "network": false,
+          "scope": [
+            "bin"
+          ]
+        },
+        "extractor": {
+          "access": "files",
+          "command": [
+            "node",
+            "--disallow-code-generation-from-strings",
+            ".github/projections/fieldnotes-cli-imports/extract.mjs"
+          ],
+          "sources": [
+            ".github/projections/fieldnotes-cli-imports"
+          ]
+        },
+        "id": "fieldnotes-cli-imports",
+        "presentation": {
+          "changesOnly": false
+        },
+        "renderer": {
+          "bundle": ".github/projections/fieldnotes-deploy/renderer/dist",
+          "sources": [
+            ".github/projections/fieldnotes-deploy/renderer/src",
+            ".github/projections/fieldnotes-deploy/renderer/package.json",
+            ".github/projections/fieldnotes-deploy/renderer/vite.config.ts",
+            "packages/infographics"
+          ]
+        },
+        "title": "Fieldnotes CLI module imports"
+      },
+      "definitionDigest": "sha256:395d637ab76a524b919cf918075501309ba76bc66a9b620456acceb3d2339977",
+      "execution": {
+        "at": "2026-12-10T14:29:19Z",
+        "determinism": "pure",
+        "environment": "sha256:ea410dc53257e00ce92466927365455518c3cbd33d753aadba425a49f752d994",
+        "fidelity": "exact",
+        "scope": [
+          "bin"
+        ],
+        "source": "local-materialized",
+        "tree": "2c96a7cc4e3f50a39a3a48f2c48fb9e44088c378"
+      },
+      "extractor": {
+        "id": "executable",
+        "version": "unversioned"
+      },
+      "limitations": [
+        "Local execution is not a sandbox; network and reproducibility declarations are descriptive, not enforcement.",
+        "External toolchains are not installed or pinned automatically.",
+        "Historical input is materialized from immutable raw Git blobs without checkout filters.",
+        "Its extractor only reads the revision's files (access: files), so no prepare step ran and no dependencies were installed or borrowed."
+      ],
+      "reproducibility": "local",
+      "revision": {
+        "commit": "6c81f7397a9dce260c4eea29a466e4565a492713",
+        "dirty": false,
+        "kind": "commit",
+        "ref": "6c81f7397a9dce260c4eea29a466e4565a492713"
+      },
+      "toolchain": {
+        "projections": "0.4.0"
+      }
+    },
+    "version": 0
+  },
+  "comparator": {
+    "digest": "sha256:82c6e4373c1751054c65ac37476c8388643c62d19055a796b68cb3b4fa63c5e5",
+    "id": "default"
+  },
+  "comparison": {
+    "changes": [
+      {
+        "after": [
+          "bin/fieldnotes.mjs"
+        ],
+        "before": [],
+        "collection": "entities",
+        "correspondence": "none",
+        "id": "bin/fieldnotes.mjs",
+        "status": "added"
+      },
+      {
+        "after": [
+          "bin/markdown.mjs"
+        ],
+        "before": [],
+        "collection": "entities",
+        "correspondence": "none",
+        "id": "bin/markdown.mjs",
+        "status": "added"
+      },
+      {
+        "after": [
+          "bin/process-diff.mjs"
+        ],
+        "before": [],
+        "collection": "entities",
+        "correspondence": "none",
+        "id": "bin/process-diff.mjs",
+        "status": "added"
+      },
+      {
+        "after": [
+          "bin/process-input.mjs"
+        ],
+        "before": [],
+        "collection": "entities",
+        "correspondence": "none",
+        "id": "bin/process-input.mjs",
+        "status": "added"
+      },
+      {
+        "after": [
+          "bin/render-process.mjs"
+        ],
+        "before": [],
+        "collection": "entities",
+        "correspondence": "none",
+        "id": "bin/render-process.mjs",
+        "status": "added"
+      },
+      {
+        "after": [
+          "bin/fieldnotes.mjs imports bin/process-diff.mjs"
+        ],
+        "before": [],
+        "collection": "relationships",
+        "context": {
+          "after": [
+            "bin/fieldnotes.mjs",
+            "bin/process-diff.mjs"
+          ],
+          "before": []
+        },
+        "correspondence": "none",
+        "id": "bin/fieldnotes.mjs imports bin/process-diff.mjs",
+        "status": "added"
+      },
+      {
+        "after": [
+          "bin/fieldnotes.mjs imports bin/process-input.mjs"
+        ],
+        "before": [],
+        "collection": "relationships",
+        "context": {
+          "after": [
+            "bin/fieldnotes.mjs",
+            "bin/process-input.mjs"
+          ],
+          "before": []
+        },
+        "correspondence": "none",
+        "id": "bin/fieldnotes.mjs imports bin/process-input.mjs",
+        "status": "added"
+      },
+      {
+        "after": [
+          "bin/fieldnotes.mjs imports bin/render-process.mjs"
+        ],
+        "before": [],
+        "collection": "relationships",
+        "context": {
+          "after": [
+            "bin/fieldnotes.mjs",
+            "bin/render-process.mjs"
+          ],
+          "before": []
+        },
+        "correspondence": "none",
+        "id": "bin/fieldnotes.mjs imports bin/render-process.mjs",
+        "status": "added"
+      },
+      {
+        "after": [
+          "bin/process-diff.mjs imports bin/markdown.mjs"
+        ],
+        "before": [],
+        "collection": "relationships",
+        "context": {
+          "after": [
+            "bin/markdown.mjs",
+            "bin/process-diff.mjs"
+          ],
+          "before": []
+        },
+        "correspondence": "none",
+        "id": "bin/process-diff.mjs imports bin/markdown.mjs",
+        "status": "added"
+      },
+      {
+        "after": [
+          "bin/render-process.mjs imports bin/markdown.mjs"
+        ],
+        "before": [],
+        "collection": "relationships",
+        "context": {
+          "after": [
+            "bin/markdown.mjs",
+            "bin/render-process.mjs"
+          ],
+          "before": []
+        },
+        "correspondence": "none",
+        "id": "bin/render-process.mjs imports bin/markdown.mjs",
+        "status": "added"
+      }
+    ],
+    "order": {
+      "reverse": "mirror"
+    },
+    "protocolVersion": 0,
+    "steps": [
+      {
+        "changes": [
+          "bin/fieldnotes.mjs",
+          "bin/process-diff.mjs",
+          "bin/process-input.mjs",
+          "bin/render-process.mjs",
+          "bin/markdown.mjs",
+          "bin/fieldnotes.mjs imports bin/process-diff.mjs",
+          "bin/fieldnotes.mjs imports bin/process-input.mjs",
+          "bin/fieldnotes.mjs imports bin/render-process.mjs",
+          "bin/process-diff.mjs imports bin/markdown.mjs",
+          "bin/render-process.mjs imports bin/markdown.mjs"
+        ],
+        "kind": "add"
+      }
+    ]
+  },
+  "format": "projections.comparison",
+  "notices": [
+    "Both revisions were extracted with the working tree's definition of fieldnotes-cli-imports.",
+    "`bin/fieldnotes.mjs` is new at `c900be1b`: it doesn't exist at `6c81f739`, so everything in it shows as added."
+  ],
+  "version": 0
+}

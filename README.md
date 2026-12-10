@@ -1,6 +1,6 @@
 # Fieldnotes
 
-Fieldnotes is a React and SVG framework for drawing annotated figures that explain how technical systems work. The figures look like pages from a lab notebook: graph paper, pencil lines, handwritten labels. The repository has nine worked studies, step-by-step playback, and exports that work offline.
+Fieldnotes is a React and SVG framework for drawing annotated figures that explain how technical systems work. The figures look like pages from a lab notebook: graph paper, pencil lines, handwritten labels. The repository has twelve worked studies, step-by-step playback, and exports that work offline.
 
 [Open the live gallery](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/) to explore the studies, switch themes, and export a figure.
 
@@ -90,6 +90,45 @@ Open the **Fieldnotes process review** workflow from the PR checks. Its run summ
 The check reads Git blobs at the PR merge base and head. It discovers changed JSON files with `"kind": "process"` on either side, handles Git-detected renames, and shows the available figure for an addition or deletion. Use the `.process.json` suffix to identify a new process even when its JSON is malformed. Invalid proposed processes fail the check and include the available preview and diagnostic. Unrelated JSON files are skipped. The workflow uses read-only repository permissions for same-repository and fork PRs.
 
 For another documentation repository, copy [the PR workflow](.github/workflows/process-review.yml) and replace its final `uses: ./` with `uses: Tjeerd-menno/fieldnotes-technical-infographics@<commit-sha>`, using a commit that includes [the review action](action.yml). Keep the full-history checkout. The action builds its own renderer and reads the documentation repository as data.
+
+#### Replay a workflow change from Git history
+
+In the gallery, select **Azure joins the deployment workflow** and press **Play story**. The first step shows the existing GitHub Pages path. The second draws the added Azure job and its dependency on verification. **SVG ↓** downloads the complete comparison from either step.
+
+The gallery study reads a [captured comparison](examples/fieldnotes-deploy.comparison.json). The [custom Projections renderer](.github/projections/fieldnotes-deploy/renderer) renders the same workflow directly from the selected revisions. It uses GitHub Next Projections 0.4.0 and reads jobs, triggers, and declared dependencies from the [projection definition](.github/projections/fieldnotes-deploy.json). Use the viewer's **Animated** mode to replay any comparison of the workflow, or **Diff** to read the complete change.
+
+```sh
+projections view --before '6c81f73^' --after 6c81f73 -p fieldnotes-deploy --mode animated --trust --open
+```
+
+For one-click downloads in the live viewer, start Projections without `--open`. In a second terminal, run `npm run view:projections -- '<URL printed by Projections>'` and open the new local URL. Click **Export SVG** in the viewer toolbar. It downloads the complete, editable SVG with embedded fonts, even if playback is at the Before step. The Fieldnotes launcher adds the toolbar action to the Projections 0.4.0 viewer and leaves the renderer sandbox in place.
+
+In the stock viewer and offline comparison, **Export SVG** selects the SVG source. To write an offline comparison to a file directly, use the Fieldnotes script with Playwright Chromium.
+
+```sh
+projections compare '6c81f73^..6c81f73' -p fieldnotes-deploy --definition-revision working-tree --trust --html comparison.html
+npm run export:projections-svg -- comparison.html workflow-change.svg
+```
+
+To rebuild the renderer after editing it, install the root dependencies, then run the following. The generated `dist/` belongs with the sources because Projections loads the bundle from the selected definition revision.
+
+```sh
+npm ci --prefix .github/projections/fieldnotes-deploy/renderer --allow-remote=root
+npm run build --prefix .github/projections/fieldnotes-deploy/renderer
+```
+
+Run `npm run test:projections` to exercise the renderer against three historical comparisons in Chromium. It uses `projections` on `PATH`, or the executable in `FIELDNOTES_PROJECTIONS_CLI`. Set `FIELDNOTES_PROJECTIONS_VIEWER_URL` to the live Fieldnotes launcher URL for the Azure comparison to also test the toolbar download.
+
+#### Replay changes to the CLI module graph
+
+Open the Fieldnotes gallery and choose **The first process CLI** or **Custom themes in the CLI**. The gallery bundles both captured comparisons for offline playback. Use **Play story** to replay the change or **SVG ↓** to download the complete graph from either step.
+
+The [CLI imports projection](.github/projections/fieldnotes-cli-imports.json) uses the same Fieldnotes renderer as the deployment study. Each arrow points from a CLI module to the local module it imports. The saved comparisons show the introduction of the process CLI and the later addition of custom theme handling. The graph tracks relative imports and re-exports with literal paths between `.mjs` files in `bin/`, including literal `import()` calls. Changes inside a function only appear when they change those imports. The Fieldnotes launcher adds the same **Export SVG** action to these comparisons.
+
+```sh
+projections view --choice bookmark:cli-custom-themes --projection fieldnotes-cli-imports --mode animated --trust --open
+projections view --choice bookmark:cli-introduction --projection fieldnotes-cli-imports --mode animated --trust --open
+```
 
 #### Try the temperature probe
 

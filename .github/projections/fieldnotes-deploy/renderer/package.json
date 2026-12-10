@@ -1,0 +1,20 @@
+{
+  "name": "fieldnotes-workflow-renderer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "projections": { "renderer": "dist" },
+  "scripts": { "build": "tsc --noEmit && vite build", "watch": "vite build --watch" },
+  "dependencies": {
+    "@githubnext/projections-sdk": "https://github.com/githubnext/projections/releases/download/v0.4.0/githubnext-projections-sdk-0.4.0.tgz",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^7.1.0"
+  }
+}
