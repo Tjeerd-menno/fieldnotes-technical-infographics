@@ -1,0 +1,64 @@
+name: Fieldnotes Projections preview pilot
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/projections-preview-pilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: fe78c9162619933d6ab76083352ee83ccd988596
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+      - name: Replay the published CLI import example
+        shell: bash
+        run: |
+          before=3dcbed342c61c1e866d90367d4d4a40a22af8ad5
+          after=277da795fdfe77ce76f7a8419dc591bac7783f21
+          git fetch --depth=1 origin "$before" "$after"
+
+          tool="$RUNNER_TEMP/projections"
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+            -o "$tool" \
+            https://github.com/githubnext/projections/releases/download/v0.8.0/gh-projections-linux-amd64
+          printf '%s  %s\n' 7770d4402c3567301d3c10c40d15bfd396acd32495472d40918812cfb275099b "$tool" | sha256sum --check
+          chmod +x "$tool"
+
+          # Change only the disposable checkout: keep Fieldnotes' custom
+          # renderer in Git and use the built-in renderer for this artifact.
+          node --input-type=module <<'JS'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const path = '.github/projections/fieldnotes-cli-imports.json';
+          const definition = JSON.parse(readFileSync(path, 'utf8'));
+          definition.renderer = 'graph';
+          writeFileSync(path, JSON.stringify(definition, null, 2) + '\n');
+          JS
+          "$tool" compare "$before..$after" --definition-revision working-tree \
+            -p fieldnotes-cli-imports --trust --no-cache \
+            --pr-artifact "$RUNNER_TEMP/fieldnotes-preview.html" 2>&1 | tee "$RUNNER_TEMP/projections.log"
+          grep -F 'Added relationship fieldnotes.mjs [bin/fieldnotes.mjs] imports theme-input.mjs [bin/theme-input.mjs]' "$RUNNER_TEMP/projections.log"
+          if grep -Fq 'artifact has no still images' "$RUNNER_TEMP/projections.log"; then
+            echo 'The preview must have still images as well as an interactive viewer.' >&2
+            exit 1
+          fi
+          {
+            echo '### Fieldnotes preview pilot'
+            echo 'Download the HTML artifact and open it in a browser. This pilot does not publish to the PR Artifacts tab.'
+            echo '[Open the full Fieldnotes graph and exact diff](https://tjeerd-menno.github.io/fieldnotes-technical-infographics/projections/#cli-theme-drill-down)'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: fieldnotes-projections-pilot
+          path: ${{ runner.temp }}/fieldnotes-preview.html
+          if-no-files-found: error
+          retention-days: 7
